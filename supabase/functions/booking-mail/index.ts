@@ -28,7 +28,7 @@ function matchConversation(parsed:any,known:any[],messages:any[]){
  if(opportunities.length===1){const lead=known.find(l=>l.opportunity_id===opportunities[0]);if(lead)return {lead,bounce,bounceFor:related.find(m=>m.direction==='outbound')?.id};}
  if(bounce)return null;
  const sender=parsed.from?.value?.[0]?.address?.toLowerCase();
- const exact=known.filter(l=>l.email?.toLowerCase()===sender);
+ const exact=known.filter(l=>l.email?.toLowerCase()===sender||messages.some(m=>m.opportunity_id===l.opportunity_id&&m.direction==='inbound'&&m.sender?.toLowerCase()===sender));
  return exact.length===1?{lead:exact[0],bounce:false}:null;
 }
 async function syncMailbox(sb:any,actor:string,b:any,password:string,known:any[],lib:any){
@@ -38,7 +38,7 @@ async function syncMailbox(sb:any,actor:string,b:any,password:string,known:any[]
  try{
   await client.connect();const box=await client.mailboxOpen('INBOX',{readOnly:true});
   const currentValidity=String(box.uidValidity);if(validity!==currentValidity)lastUid=0;validity=currentValidity;
-  const sent=ok(await sb.from('booking_mail_messages').select('id,opportunity_id,direction,message_id').order('created_at',{ascending:false}).limit(10000));
+  const sent=ok(await sb.from('booking_mail_messages').select('id,opportunity_id,direction,message_id,sender').order('created_at',{ascending:false}).limit(10000));
   let ids:number[]=[];
   if(b.action==='link_message'){
    if(!known.some(l=>l.opportunity_id===b.opportunity_id))throw Error('Shared prospect required.');
@@ -147,6 +147,11 @@ Deno.serve(async(req:Request)=>{
   if(b.action==='messages'){if(!uid(b.opportunity_id))throw Error('Choose a shared prospect.');if(!(await leads()).some((l:any)=>l.opportunity_id===b.opportunity_id))throw Error('Shared prospect required.');return reply({ok:true,messages:ok(await sb.from('booking_mail_messages').select('id,direction,sender,recipient,subject,body_text,state,message_id,reply_to_message_id,attachment_ids,attachment_warnings,created_at,sent_copy_saved,error_code').eq('opportunity_id',b.opportunity_id).order('created_at',{ascending:false}).limit(100))});}
   if(!password)return reply({ok:false,error:'Mailbox connection pending. Add BOOKING_MAILBOX_PASSWORD in Supabase Edge Function secrets for booking@warrenwilliam.de. Passwords are never entered in task comments.'},409);
   const {nodemailer,ImapFlow,simpleParser,htmlToText}=await libraries();
+  // Maintenance credentials can check this fixed mailbox, never choose a recipient.
+  if(b.action==='sync_job'&&b.mailbox_check===true){
+   if(!['send','check'].includes(b.phase))throw Error('Choose a mailbox check phase.');
+   return reply(await mailboxTest(sb,identity.actor,{id:b.id,action:b.phase==='send'?'test_send':'test_check'},password,{nodemailer,ImapFlow,simpleParser}));
+  }
   if(b.action==='verify'){
    const client=imap(ImapFlow,password),transport=smtp(nodemailer,password);try{await transport.verify();await client.connect();await client.mailboxOpen('INBOX',{readOnly:true});return reply({ok:true,smtp_verified:true,imap_verified:true,mailbox:MAILBOX});}catch{return reply({ok:false,error:'IONOS sign-in or connection failed. Verify the mailbox password and IMAP/SMTP access.'},409);}finally{transport.close();await client.logout().catch(()=>{});}
   }

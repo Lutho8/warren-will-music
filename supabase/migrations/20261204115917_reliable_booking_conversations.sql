@@ -151,7 +151,7 @@ begin
  return jsonb_build_object('created',created,'updated',updated,'skipped',skipped);
 end $$;
 
--- Production scheduler. Its random token can ONLY trigger inbox synchronization;
+-- Production scheduler. Its random token is restricted to inbox sync and fixed-mailbox health checks;
 -- no service-role credential is placed in the HTTP queue or exposed to clients.
 -- BEGIN PRODUCTION SCHEDULER
 create extension if not exists pg_cron;

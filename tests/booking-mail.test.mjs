@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {stripTypeScriptTypes} from 'node:module';
-import {randomUUID,webcrypto} from 'node:crypto';
+import {randomUUID,webcrypto,createHash} from 'node:crypto';
 import nodemailer from 'nodemailer';
 import {simpleParser} from 'mailparser';
 import {htmlToText} from 'html-to-text';
@@ -12,11 +12,11 @@ const ACTOR=randomUUID(),LEAD=randomUUID(),FILE=randomUUID();
 const source=stripTypeScriptTypes(fs.readFileSync(new URL('../supabase/functions/booking-mail/index.ts',import.meta.url),'utf8').replace(/^import .*\n/gm,'').replace(/^async function libraries\(\).*$/m,'async function libraries(){return fixtures;}'));
 function mailbox(options={}){
  const lead={opportunity_id:LEAD,email:'booker@example.test',version:4,verification_status:'verified',enrichment:{email_permission:'invited',permission_note:'Published invitation for artist applications'},...options.lead};
- const records=[...(options.records||[])],state=[{mailbox:'booking@warrenwilliam.de',last_uid:0,uid_validity:'9'}],processed=[],unmatched=[],checks=[],media=[{id:FILE,kind:'file',status:'ready',filename:'press-kit.pdf',storage_path:'test/press-kit.pdf',mime_type:'application/pdf',size_bytes:12,...options.file}],wire=[],uploads=[],opens=[],calls=[];
+ const records=[...(options.records||[])],state=[{mailbox:'booking@warrenwilliam.de',last_uid:0,uid_validity:'9',job_token_hash:options.jobToken?createHash('sha256').update(options.jobToken).digest('hex'):null}],processed=[],unmatched=[],checks=[],media=[{id:FILE,kind:'file',status:'ready',filename:'press-kit.pdf',storage_path:'test/press-kit.pdf',mime_type:'application/pdf',size_bytes:12,...options.file}],wire=[],uploads=[],opens=[],calls=[];
  let handler,listCalls=0;
  function query(table){let operation='select',values,filters=[],one=false;
   const q={select(){return q;},eq(k,v){filters.push(r=>r[k]===v);return q;},order(){return q;},limit(){return q;},maybeSingle(){one=true;return q;},single(){one=true;return q;},insert(p){operation='insert';values=p;return q;},upsert(p){operation='upsert';values=p;return q;},delete(){operation='delete';return q;},update(p){operation='update';values=p;return q;},then(resolve,reject){try{
-   const rows=({booking_media:media,booking_mail_messages:records,booking_mail_sync_state:state,booking_mail_processed:processed,booking_mail_unmatched:unmatched,booking_mail_checks:checks})[table]||[],matched=rows.filter(r=>filters.every(f=>f(r)));let data,error=null;
+   const rows=({booking_media:media,booking_mail_messages:records,booking_mail_sync_state:state,booking_mail_processed:processed,booking_mail_unmatched:unmatched,booking_mail_checks:checks,crm_user_roles:[{user_id:ACTOR,role:'artist',active:true}]})[table]||[],matched=rows.filter(r=>filters.every(f=>f(r)));let data,error=null;
    if(operation==='insert'){if(rows.some(r=>r.id===values.id))error={code:'23505'};else {rows.push({...values});data=values;}}
    else if(operation==='upsert'){const key=values.mailbox_key?'mailbox_key':'id';const old=rows.find(r=>r[key]===values[key]);if(old)Object.assign(old,values);else rows.push({...values});data=values;}
    else if(operation==='delete'){for(const row of matched)rows.splice(rows.indexOf(row),1);data=matched;}
@@ -45,10 +45,10 @@ function mailbox(options={}){
   assert.equal(config.host,'smtp.ionos.de');assert.equal(config.port,465);assert.equal(config.secure,true);
   return {verify:async()=>{if(options.smtpFailure)throw Error('Mock SMTP refused');},close(){},sendMail:async payload=>{wire.push(payload);if(options.smtpFailure)throw Error('Mock uncertain SMTP');return {accepted:options.rejectRecipient?[]:payload.envelope?.to||['booking@warrenwilliam.de']};}};
  }}};
- const ctx={Request,Response,URL,Blob,Buffer,Date,Intl,Set,Number,String,JSON,Error,crypto:{randomUUID,subtle:webcrypto.subtle},TextEncoder,fixtures,createClient:()=>sb,crmIdentity:async()=>({actor:ACTOR,role:'team',isAdmin:options.admin??true}),Deno:{serve:f=>handler=f,env:{get:k=>k==='BOOKING_MAILBOX_PASSWORD'?'test-placeholder-never-a-live-password':''}}};
+ const ctx={Request,Response,URL,Blob,Buffer,Date,Intl,Set,Number,String,JSON,Error,crypto:{randomUUID,subtle:webcrypto.subtle},TextEncoder,fixtures,createClient:()=>sb,crmIdentity:async()=>options.unauthenticated?null:({actor:ACTOR,role:'team',isAdmin:options.admin??true}),Deno:{serve:f=>handler=f,env:{get:k=>k==='BOOKING_MAILBOX_PASSWORD'?'test-placeholder-never-a-live-password':''}}};
  vm.createContext(ctx);vm.runInContext(source,ctx);
  const send={action:'send',id:randomUUID(),opportunity_id:LEAD,version:4,to:lead.email,subject:'Music for your venue',body:'Hello, here is our reviewed booking pitch.',reviewed:true,attachment_ids:[FILE]};
- return {lead,records,state,processed,unmatched,checks,wire,uploads,opens,calls,ctx,send,request:async body=>{const r=await handler(new Request('https://example.test',{method:'POST',body:JSON.stringify(body)}));return {status:r.status,body:await r.json()};}};
+ return {lead,records,state,processed,unmatched,checks,wire,uploads,opens,calls,ctx,send,request:async(body,headers={})=>{const r=await handler(new Request('https://example.test',{method:'POST',headers,body:JSON.stringify(body)}));return {status:r.status,body:await r.json()};}};
 }
 
 test('SMTP MIME round-trip preserves text and attachments; retry with old lead version never resends',async()=>{
@@ -82,7 +82,7 @@ test('Replies from another booker match message references and reply goes to tha
  const parent={id:randomUUID(),opportunity_id:LEAD,direction:'outbound',message_id:'<original@warrenwilliam.de>',state:'sent'};
  const raw=(await nodemailer.createTransport({streamTransport:true,buffer:true}).sendMail({from:'music-director@example.test',to:'booking@warrenwilliam.de',subject:'Re: Artist booking',text:'Please discuss available dates with me.',references:parent.message_id})).message;
  const m=mailbox({records:[parent],incoming:[{raw,meta:{size:raw.length,envelope:{from:[{address:'music-director@example.test'}]},internalDate:new Date()}}]});
- assert.equal((await m.request({action:'sync'})).body.imported,1);const received=m.records.find(r=>r.direction==='inbound');assert.equal(received.sender,'music-director@example.test');
+ assert.equal((await m.request({action:'sync'})).body.imported,1);const received=m.records.find(r=>r.direction==='inbound');assert.equal(received.sender,'music-director@example.test');assert.equal(m.ctx.matchConversation({from:{value:[{address:received.sender}]}},[m.lead],m.records).lead.opportunity_id,LEAD);
  const reply=await m.request({...m.send,id:randomUUID(),to:received.sender,reply_to_id:received.id});assert.equal(reply.body.ok,true);assert.equal(m.wire[0].envelope.to.join(','),'music-director@example.test');const parsed=await simpleParser(m.wire[0].raw);assert.equal(parsed.inReplyTo,received.message_id);
  assert.equal((await m.request({...m.send,id:randomUUID(),to:'unreviewed@example.test',reply_to_id:received.id})).body.ok,false);
 });
@@ -110,4 +110,11 @@ test('Uncertain sends reconcile against the actual Sent copy without sending a s
  const record={id,opportunity_id:LEAD,direction:'outbound',state:'uncertain',sender:'booking@warrenwilliam.de',recipient:'booker@example.test',subject:'Booking',body_text:body,message_id:mid,created_at:'2026-11-20T10:00:00Z'};
  const m=mailbox({records:[record],incoming:[{raw,meta:{size:raw.length}}]});assert.equal((await m.request({action:'reconcile_send',id})).body.confirmed,true);assert.equal(m.records[0].state,'sent');assert.equal(m.wire.length,0);assert.equal((await m.request({action:'reconcile_send',id})).body.confirmed,true);assert.ok(m.opens.every(x=>x.settings.readOnly));
  const absent=mailbox({records:[{...record,state:'uncertain'}]});assert.equal((await absent.request({action:'reconcile_send',id})).body.confirmed,false);assert.equal(absent.records[0].state,'uncertain');assert.equal(absent.wire.length,0);
+});
+
+test('Maintenance authentication permits only sync and a fixed-recipient mailbox check',async()=>{
+ const token='isolated-test-token',m=mailbox({jobToken:token,unauthenticated:true}),id=randomUUID();
+ assert.equal((await m.request({action:'sync_job',mailbox_check:true,phase:'send',id})).status,401);
+ const result=await m.request({action:'sync_job',mailbox_check:true,phase:'send',id,to:'booker@example.test'},{'x-booking-sync-token':token});assert.equal(result.body.ok,true);assert.equal(m.wire[0].to,'booking@warrenwilliam.de');assert.equal(m.records.length,0);
+ assert.equal((await m.request({...m.send},{'x-booking-sync-token':token})).status,401);
 });

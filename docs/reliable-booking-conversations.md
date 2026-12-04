@@ -23,6 +23,10 @@ The booking workspace uses booking@warrenwilliam.de via IONOS. Brevo is a separa
 
 ## Deployment and verification
 
-Apply `20261204115917_reliable_booking_conversations.sql` after the existing booking schema. Deploy `booking-mail` and `booking-acquisition` with their shared identity module; both authenticate requests internally. The scheduler uses a random Vault token restricted to the sync action. It does not put a service-role key in the HTTP queue. All new tables remain RLS enabled and inaccessible directly to browser roles.
+Apply `20261204115917_reliable_booking_conversations.sql` after the existing booking schema. Deploy `booking-mail` and `booking-acquisition` with their shared identity module; both authenticate requests internally. The scheduler uses a random Vault token restricted to inbox sync and fixed-recipient mailbox self-tests. It does not put a service-role key in the HTTP queue. All new tables remain RLS enabled and inaccessible directly to browser roles.
 
 The Node regression suite exercises real MIME generation/parsing and PostgreSQL functions in PGlite, including contact-change permission resets, version conflicts, attachment limits, cross-address replies, pagination, historical-reply ordering, mailbox isolation and uncertain-send reconciliation. Verify the live mailbox self-test and scheduler after deployment. Social-network connection and Brevo integration remain separate work.
+
+## Live acceptance — 4 December 2026
+
+125 regression checks pass. Production SMTP accepted the internal test and IMAP received it with both PDF and DOCX bytes intact. The scheduled job succeeded, the initial 30-day inbox backfill completed, actual alternate-booker replies and a delivery report were matched to existing conversations, and an existing confirmed gig was attributed once to its campaign. Recipient-policy rejections leave the ready-to-send queue for review. No prospect outreach was sent during verification. A fresh authenticated visual walkthrough requires CRM sign-in; no credentials are embedded in this repository.
