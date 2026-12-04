@@ -31,3 +31,8 @@ test('Rejected, uninterested, opted-out and already-booked leads leave the due q
  for(const change of [{verification_status:'rejected'},{pipeline_stage:'Not interested'},{pipeline_stage:'Do not contact'},{confirmed_gigs:1},{suppressed:true}])assert.equal(u.due({...base,...change}),false);
  assert.equal(u.readiness({...base,pipeline_stage:'Not interested'}).label,'Outreach paused');assert.equal(u.readiness({...base,pipeline_stage:'Replied'}).label,'Reply received');
 });
+
+test('Reply and overdue actions open the conversation; calling requires its recorded basis',()=>{
+ const u=app().window.WWBookingUtils;assert.equal(u.readiness({pipeline_stage:'Replied',enrichment:{}}).tab,'conversation');assert.equal(u.readiness({pipeline_stage:'Contacted',follow_up_date:'2020-01-01',last_touch:'2020-01-01',verification_status:'needs_review'}).tab,'conversation');
+ const lead={phone:'+49891234567',enrichment:{phone_basis:'unknown'}};assert.equal(u.visible([lead],'call_ready').length,0);lead.enrichment={phone_basis:'consent',phone_basis_note:'Asked for a booking call'};assert.equal(u.visible([lead],'call_ready').length,1);assert.equal(u.visible([{...lead,suppressed:true}],'call_ready').length,0);
+});
