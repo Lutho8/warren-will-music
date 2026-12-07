@@ -26,7 +26,7 @@ function mailbox(options={}){
   }catch(e){return Promise.reject(e).then(resolve,reject);}}};return q;
  }
  const sb={from:query,rpc:async(name,args)=>{
-  calls.push({name,args});if(name==='booking_mail_lease'){if(options.busy)return {data:{busy:true},error:null};state[0].lease_id=args.token;return {data:{...state[0]},error:null};}if(name==='booking_enrichment_list'){listCalls++;if(options.changeBeforeSend&&listCalls===2)lead.version++;return {data:{leads:[lead]},error:null};}
+  calls.push({name,args});if(name==='booking_pitch_send_review')return options.pitchReviewFailure?{error:{message:'First pitch needs booking readiness and an approved saved draft.'}}:{data:true,error:null};if(name==='booking_mail_lease'){if(options.busy)return {data:{busy:true},error:null};state[0].lease_id=args.token;return {data:{...state[0]},error:null};}if(name==='booking_enrichment_list'){listCalls++;if(options.changeBeforeSend&&listCalls===2)lead.version++;return {data:{leads:[lead]},error:null};}
   if(options.finishFailure)return {data:null,error:{message:'Test persistence failure'}};
   const p=args.p;if(p.direction==='outbound'){Object.assign(records.find(r=>r.id===p.id),{state:'sent',sent_copy_saved:p.sent_copy_saved,message_id:p.message_id});lead.version++;return {data:{id:p.id},error:null};}
   if(records.some(r=>r.mailbox_key===p.mailbox_key))return {data:{duplicate:true},error:null};records.push({...p,state:'received'});return {data:{id:p.id},error:null};
@@ -118,3 +118,5 @@ test('Maintenance authentication permits only sync and a fixed-recipient mailbox
  const result=await m.request({action:'sync_job',mailbox_check:true,phase:'send',id,to:'booker@example.test'},{'x-booking-sync-token':token});assert.equal(result.body.ok,true);assert.equal(m.wire[0].to,'booking@warrenwilliam.de');assert.equal(m.records.length,0);
  assert.equal((await m.request({...m.send},{'x-booking-sync-token':token})).status,401);
 });
+
+test('An unapproved first pitch never reserves a message or reaches SMTP',async()=>{const x=mailbox({pitchReviewFailure:true});const r=await x.request({action:'send',id:randomUUID(),opportunity_id:LEAD,version:4,to:'booker@example.test',subject:'Not approved',body:'Not reviewed',reviewed:true,attachment_ids:[]});assert.equal(r.status,400);assert.match(r.body.error,/booking readiness/);assert.equal(x.wire.length,0);assert.equal(x.records.length,0);});
