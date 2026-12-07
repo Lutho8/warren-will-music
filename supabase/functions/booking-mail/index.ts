@@ -177,6 +177,8 @@ Deno.serve(async(req:Request)=>{
    let recipient=lead.email;
    if(b.reply_to_id){const parent=ok(await sb.from('booking_mail_messages').select('direction,sender,state').eq('id',b.reply_to_id).eq('opportunity_id',lead.opportunity_id).single());if(parent.direction!=='inbound'||parent.state!=='received')throw Error('Choose a received reply from this conversation.');recipient=parent.sender;}
    if(lead.suppressed||lead.verification_status!=='verified'||recipient!==b.to||lead.version!==b.version||!['invited','consent','existing_relationship'].includes(lead.enrichment?.email_permission)||!lead.enrichment?.permission_note)throw Error('Refresh this lead and confirm the business email and outreach basis before sending.');
+   const reviewPitch=async()=>ok(await sb.rpc('booking_pitch_send_review',{actor:identity.actor,p:{opportunity_id:lead.opportunity_id,to:recipient,subject:b.subject,body:b.body,attachment_ids:b.attachment_ids,reply_to_id:b.reply_to_id||null}}));
+   await reviewPitch();
    const attachments=[];let total=0;
    for(const id of [...new Set(b.attachment_ids)]){const a=ok(await sb.from('booking_media').select('*').eq('id',id).eq('status','ready').eq('kind','file').single());if(a.opportunity_id&&a.opportunity_id!==lead.opportunity_id)throw Error('Attachment belongs to another lead.');total+=a.size_bytes;if(total>10*1024*1024)throw Error('Keep email attachments under 10 MB in total; use YouTube or SoundCloud links for large media.');const file=ok(await sb.storage.from('booking-media').download(a.storage_path));attachments.push({filename:a.filename,content:Buffer.from(await file.arrayBuffer()),contentType:a.mime_type});}
    let replyMessage:string|undefined;if(b.reply_to_id){const parent=ok(await sb.from('booking_mail_messages').select('message_id').eq('id',b.reply_to_id).eq('opportunity_id',lead.opportunity_id).single());replyMessage=/^<[^<>\r\n ]+>$/.test(parent.message_id||'')?parent.message_id:undefined;}
@@ -185,6 +187,7 @@ Deno.serve(async(req:Request)=>{
    const transport=smtp(nodemailer,password);let accepted=false,savedCopy=false;
    try{
     const fresh=(await leads()).find((l:any)=>l.opportunity_id===lead.opportunity_id);if(!fresh||fresh.suppressed||fresh.email!==lead.email||fresh.version!==b.version)throw Error('lead_changed');
+    try{await reviewPitch();}catch{throw Error('lead_changed');}
     const sent=await transport.sendMail({envelope:{from:MAILBOX,to:[recipient]},raw:compiled.message});accepted=sent.accepted?.some((x:any)=>String(x).toLowerCase()===recipient.toLowerCase())===true;if(!accepted)throw Error('smtp_not_accepted');
     const client=imap(ImapFlow,password);try{await client.connect();const boxes=await client.list(),folder=boxes.find((x:any)=>x.specialUse==='\\Sent');if(folder){await client.append(folder.path,compiled.message,['\\Seen']);savedCopy=true;}}catch{}finally{await client.logout().catch(()=>{});}
     ok(await sb.rpc('booking_mail_finish',{actor:identity.actor,p:{id:b.id,opportunity_id:lead.opportunity_id,direction:'outbound',subject:b.subject,message_id:compiled.messageId,created_at:new Date().toISOString(),follow_up_date:businessDays(),sent_copy_saved:savedCopy}}));
