@@ -23,3 +23,27 @@ Refresh inbox imports only exact known shared-lead senders from the last 30 days
 Dependencies are pinned: nodemailer 10.6.0, imapflow 2.12.1, mailparser 3.14.5 and html-to-text 10.0.1. Real provider authentication and delivery are deferred until the credential task is completed. Automated tests cover identity, source validation, private-data isolation, imports, optimistic versions, activity idempotency, opt-outs, media provider validation, fail-closed storage/mail access and missing-credential handling. Simulated SMTP/IMAP tests use the real MIME generator and parser to exercise successful sending, attachments, duplicate retries with stale lead versions, uncertain transport results, Sent-copy failures, HTML-only multipart replies, inbox deduplication and read-only mailbox access. These are not live delivery tests.
 
 Drafts preserve their selected attachment IDs. Saving validates that each selected file is active and reusable or belongs to that prospect. Archived files must be removed from the draft selection before saving or sending. Editing a prospect preserves its saved attachments; changing the business email or contact evidence clears the contact-review checkbox. Closing or leaving the workspace invalidates pending tool responses and clears rendered draft and conversation data.
+
+## Warren Will Buzz mailbox sending
+
+The Buzz pipeline can forward mailbox verification, self-tests, individual sends and dispatch reconciliation to the existing booking mail function. The send grant is disabled by default and the existing Buzz lead and mail-read commands continue to work independently.
+
+Deploy `booking-mail` and `warren-will-buzz-pipeline` to WarrenWill Music. The project maintainer configures two server-side secrets for this grant:
+
+- `WARREN_WILL_BUZZ_SEND_KEY_SHA256` is the lower-case SHA-256 digest of the active Warren Will pipeline credential. This is the digest already provisioned for the approved integration.
+- `WARREN_WILL_BUZZ_SEND_ACTOR` is the UUID of the active Warren CRM account responsible for this grant. Use the artist account or management with the Warren scope.
+
+Remove either secret to disable sending independently of mailbox reads. Revoking the existing mailbox integration also disables its sends. Keep the pipeline credential and IONOS password in their current storage.
+
+Run the client with the previously installed helper path. It calls the helper's existing request function so credentials stay in the existing transport.
+
+```sh
+python3 scripts/warren-will-buzz-send.py --helper /path/to/pipeline.py mail_verify
+python3 scripts/warren-will-buzz-send.py --helper /path/to/pipeline.py mail_test_send TEST_UUID
+python3 scripts/warren-will-buzz-send.py --helper /path/to/pipeline.py mail_test_check TEST_UUID
+python3 scripts/warren-will-buzz-send.py --helper /path/to/pipeline.py mail_send reviewed-email.json
+```
+
+Use the same test UUID in both self-test commands. The recipient is fixed to the Warren Will booking mailbox. Run the check again if the SMTP-accepted self-test has not appeared in INBOX yet.
+
+The reviewed email payload takes `id` (a UUID unique to the intended send), `opportunity_id`, current lead `version`, `to`, `subject`, `body`, `reviewed: true`, `attachment_ids` (use an empty array without attachments), and optionally `reply_to_id` from a received CRM message. Existing prospect, permission, suppression and draft-review rules apply. On timeout or an uncertain result, use `mail_reconcile_send ID` and check IONOS Sent before deciding whether to retry. Reusing the dispatch UUID prevents a second delivery attempt for an already claimed dispatch.

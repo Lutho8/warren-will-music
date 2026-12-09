@@ -21,3 +21,6 @@ verify_jwt = false
 
 [functions.booking-mail]
 verify_jwt = false
+
+[functions.warren-will-buzz-pipeline]
+verify_jwt = false

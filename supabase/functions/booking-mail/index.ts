@@ -128,7 +128,35 @@ Deno.serve(async(req:Request)=>{
  try{
   const b=await req.json();
   let identity;
-  if(b.action==='sync_job'){
+  if(req.headers.has('x-warren-pipeline-key')){
+   if(!['verify','test_send','test_check','send','reconcile_send'].includes(b.action)){
+    return reply({ok:false,error:'Action outside the booking send scope.'},403);
+   }
+   const key=req.headers.get('x-warren-pipeline-key')||'';
+   const expected=Deno.env.get('WARREN_WILL_BUZZ_SEND_KEY_SHA256')||'';
+   const actor=Deno.env.get('WARREN_WILL_BUZZ_SEND_ACTOR')||'';
+   if(!/^[a-f0-9]{64}$/.test(expected)||!uid(actor)){
+    return reply({ok:false,error:'Buzz booking send is not configured.'},503);
+   }
+   if(!/^[a-f0-9]{64}$/.test(key)){
+    return reply({ok:false,error:'Invalid integration credential.'},401);
+   }
+   const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)));
+   const configured=expected.match(/../g)!.map(value=>parseInt(value,16));
+   if(bytes.reduce((difference,value,index)=>difference|(value^configured[index]),0)!==0){
+    return reply({ok:false,error:'Invalid integration credential.'},401);
+   }
+   const authorization=await sb.rpc('warren_will_buzz_mailbox_authorized',{p_digest:expected});
+   if(authorization.error)return reply({ok:false,error:'Mailbox authorization is unavailable.'},503);
+   if(authorization.data!==true)return reply({ok:false,error:'Invalid integration credential.'},401);
+   const assignment=await sb.from('crm_user_roles').select('role,scopes').eq('user_id',actor).eq('active',true).maybeSingle();
+   if(assignment.error)return reply({ok:false,error:'Booking role lookup is unavailable.'},503);
+   const role=assignment.data;
+   if(role?.role!=='artist'&&(role?.role!=='management'||!Array.isArray(role.scopes)||!role.scopes.includes('warren'))){
+    return reply({ok:false,error:'An active Warren Will booking role is required.'},403);
+   }
+   identity={actor,role:'team',owner:false,isAdmin:false};
+  }else if(b.action==='sync_job'){
    const token=req.headers.get('x-booking-sync-token')||'';
    const hash=token?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))).map(x=>x.toString(16).padStart(2,'0')).join(''):'';
    const state=ok(await sb.from('booking_mail_sync_state').select('job_token_hash').eq('mailbox',MAILBOX).single());

@@ -26,7 +26,7 @@ function mailbox(options={}){
   }catch(e){return Promise.reject(e).then(resolve,reject);}}};return q;
  }
  const sb={from:query,rpc:async(name,args)=>{
-  calls.push({name,args});if(name==='booking_pitch_send_review')return options.pitchReviewFailure?{error:{message:'First pitch needs booking readiness and an approved saved draft.'}}:{data:true,error:null};if(name==='booking_mail_lease'){if(options.busy)return {data:{busy:true},error:null};state[0].lease_id=args.token;return {data:{...state[0]},error:null};}if(name==='booking_enrichment_list'){listCalls++;if(options.changeBeforeSend&&listCalls===2)lead.version++;return {data:{leads:[lead]},error:null};}
+  calls.push({name,args});if(name==='warren_will_buzz_mailbox_authorized')return {data:options.buzzAuthorized===true,error:null};if(name==='booking_pitch_send_review')return options.pitchReviewFailure?{error:{message:'First pitch needs booking readiness and an approved saved draft.'}}:{data:true,error:null};if(name==='booking_mail_lease'){if(options.busy)return {data:{busy:true},error:null};state[0].lease_id=args.token;return {data:{...state[0]},error:null};}if(name==='booking_enrichment_list'){listCalls++;if(options.changeBeforeSend&&listCalls===2)lead.version++;return {data:{leads:[lead]},error:null};}
   if(options.finishFailure)return {data:null,error:{message:'Test persistence failure'}};
   const p=args.p;if(p.direction==='outbound'){Object.assign(records.find(r=>r.id===p.id),{state:'sent',sent_copy_saved:p.sent_copy_saved,message_id:p.message_id});lead.version++;return {data:{id:p.id},error:null};}
   if(records.some(r=>r.mailbox_key===p.mailbox_key))return {data:{duplicate:true},error:null};records.push({...p,state:'received'});return {data:{id:p.id},error:null};
@@ -45,7 +45,7 @@ function mailbox(options={}){
   assert.equal(config.host,'smtp.ionos.de');assert.equal(config.port,465);assert.equal(config.secure,true);
   return {verify:async()=>{if(options.smtpFailure)throw Error('Mock SMTP refused');},close(){},sendMail:async payload=>{wire.push(payload);if(options.smtpFailure)throw Error('Mock uncertain SMTP');return {accepted:options.rejectRecipient?[]:payload.envelope?.to||['booking@warrenwilliam.de']};}};
  }}};
- const ctx={Request,Response,URL,Blob,Buffer,Date,Intl,Set,Number,String,JSON,Error,crypto:{randomUUID,subtle:webcrypto.subtle},TextEncoder,fixtures,createClient:()=>sb,crmIdentity:async()=>options.unauthenticated?null:({actor:ACTOR,role:'team',isAdmin:options.admin??true}),Deno:{serve:f=>handler=f,env:{get:k=>k==='BOOKING_MAILBOX_PASSWORD'?'test-placeholder-never-a-live-password':''}}};
+ const ctx={Request,Response,URL,Blob,Buffer,Date,Intl,Set,Number,String,JSON,Error,crypto:{randomUUID,subtle:webcrypto.subtle},TextEncoder,fixtures,createClient:()=>sb,crmIdentity:async()=>options.unauthenticated?null:({actor:ACTOR,role:'team',isAdmin:options.admin??true}),Deno:{serve:f=>handler=f,env:{get:k=>k==='BOOKING_MAILBOX_PASSWORD'?'test-placeholder-never-a-live-password':options.env?.[k]||''}}};
  vm.createContext(ctx);vm.runInContext(source,ctx);
  const send={action:'send',id:randomUUID(),opportunity_id:LEAD,version:4,to:lead.email,subject:'Music for your venue',body:'Hello, here is our reviewed booking pitch.',reviewed:true,attachment_ids:[FILE]};
  return {lead,records,state,processed,unmatched,checks,wire,uploads,opens,calls,ctx,send,request:async(body,headers={})=>{const r=await handler(new Request('https://example.test',{method:'POST',headers,body:JSON.stringify(body)}));return {status:r.status,body:await r.json()};}};
@@ -120,3 +120,25 @@ test('Maintenance authentication permits only sync and a fixed-recipient mailbox
 });
 
 test('An unapproved first pitch never reserves a message or reaches SMTP',async()=>{const x=mailbox({pitchReviewFailure:true});const r=await x.request({action:'send',id:randomUUID(),opportunity_id:LEAD,version:4,to:'booker@example.test',subject:'Not approved',body:'Not reviewed',reviewed:true,attachment_ids:[]});assert.equal(r.status,400);assert.match(r.body.error,/booking readiness/);assert.equal(x.wire.length,0);assert.equal(x.records.length,0);});
+
+test('Buzz send is opt-in, checks the current integration grant and reuses CRM send validation',async()=>{
+ const key='a'.repeat(64);
+ const digest=createHash('sha256').update(key).digest('hex');
+ const env={WARREN_WILL_BUZZ_SEND_KEY_SHA256:digest,WARREN_WILL_BUZZ_SEND_ACTOR:ACTOR};
+ const headers={'x-warren-pipeline-key':key};
+ for(const options of [{},{env,buzzAuthorized:false},{env:{...env,WARREN_WILL_BUZZ_SEND_ACTOR:randomUUID()},buzzAuthorized:true}]){
+  const m=mailbox(options);
+  assert.ok((await m.request(m.send,headers)).status>=400);
+  assert.equal(m.wire.length,0);
+ }
+ const m=mailbox({env,buzzAuthorized:true,unauthenticated:true});
+ assert.equal((await m.request(m.send,{'x-warren-pipeline-key':'b'.repeat(64)})).status,401);
+ assert.equal((await m.request({action:'sync'},headers)).status,403);
+ assert.equal((await m.request({action:'status'},headers)).status,403);
+ assert.equal((await m.request({...m.send,to:'different@example.test'},headers)).body.ok,false);
+ assert.equal(m.wire.length,0);
+ assert.equal((await m.request(m.send,headers)).body.message.smtp_accepted,true);
+ assert.equal(m.records[0].created_by,ACTOR);
+ assert.equal((await m.request(m.send,headers)).body.existing,true);
+ assert.equal(m.wire.length,1);
+});
