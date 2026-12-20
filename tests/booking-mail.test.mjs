@@ -142,3 +142,12 @@ test('Buzz send is opt-in, checks the current integration grant and reuses CRM s
  assert.equal((await m.request(m.send,headers)).body.existing,true);
  assert.equal(m.wire.length,1);
 });
+
+test('Warren club-photo layout adds an escaped HTML part while keeping the reviewed text unchanged',async()=>{
+ const m=mailbox();const body='Hallo <Team> & Co,\n\nMnml Tech House: https://youtu.be/Dud1rcGPxf4\n\nWäre das ein Sound für euer nächstes Warm-up?';
+ const r=await m.request({...m.send,body,attachment_ids:[],layout:'warren_club_photo'});assert.equal(r.body.ok,true);
+ const parsed=await simpleParser(m.wire[0].raw);assert.equal(parsed.text.trim(),body);
+ assert.match(parsed.html,/gig-club-front\.jpg/);assert.match(parsed.html,/href="https:\/\/youtu\.be\/Dud1rcGPxf4"/);assert.match(parsed.html,/Hallo &lt;Team&gt; &amp; Co/);assert.doesNotMatch(parsed.html,/<Team>/);
+ const plain=mailbox();await plain.request({...plain.send,attachment_ids:[]});assert.equal((await simpleParser(plain.wire[0].raw)).html,false);
+ const bad=mailbox();const refused=await bad.request({...bad.send,attachment_ids:[],layout:'warren_club_photo'});assert.equal(refused.body.ok,false);assert.equal(bad.wire.length,0);
+});

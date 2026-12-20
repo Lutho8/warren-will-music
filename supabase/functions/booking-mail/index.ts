@@ -7,6 +7,24 @@ const reply=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:
 const ok=(r:any)=>{if(r.error)throw Error(r.error.message);return r.data;};
 const uid=(s:unknown)=>/^[0-9a-f-]{36}$/i.test(String(s));
 const email=(s:unknown)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s));
+function visualPitch(text: string) {
+ const sets: Record<string, string> = {
+  'Mnml Tech House: https://youtu.be/Dud1rcGPxf4': 'Mnml Tech House',
+  'Club-Set: https://youtu.be/QiioCBgiZJw': 'Club / Tech House',
+ };
+ const paragraphs = text.trim().replace(/\r\n/g, '\n').split(/\n\n+/);
+ if (paragraphs.filter(line => Object.hasOwn(sets, line)).length !== 1) throw Error('Visual pitch requires one supported Warren Will set.');
+ const content = paragraphs.map(line => {
+  if (Object.hasOwn(sets, line)) {
+   const url = line.split(' ').pop();
+   const label = sets[line];
+   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#1c1920;color:#fff;margin:16px 0"><tr><td width="100"><a href="${url}"><img alt="Warren Will im Club" src="https://www.warrenwill.net/assets/gig-club-front.jpg" width="100" height="177" style="display:block;border:0"></a></td><td style="padding:16px;font-family:Arial,sans-serif"><strong style="font-size:23px;color:white">Warren Will</strong><br><span style="color:#e9dfed">${label}</span><br><br><a href="${url}" style="color:#fff0af;font-weight:bold;text-decoration:underline">Set auf YouTube ansehen ↗</a></td></tr></table>`;
+  }
+  const escaped = line.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('\n', '<br>');
+  return `<p style="margin:0 0 15px">${escaped}</p>`;
+ });
+ return `<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:20px;background:white;color:#25222a"><div style="max-width:540px;font:16px/1.5 Arial,sans-serif">${content.join('')}</div></body></html>`;
+}
 function businessDays(now=new Date()){const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(now);const d=new Date(day+'T12:00:00Z');let n=3;while(n){d.setUTCDate(d.getUTCDate()+1);if(d.getUTCDay()!==0&&d.getUTCDay()!==6)n--;}return d.toISOString().slice(0,10);}
 async function libraries(){const [{default:nodemailer},{ImapFlow},{simpleParser},{htmlToText}]=await Promise.all([import('npm:nodemailer@10.6.0'),import('npm:imapflow@2.12.1'),import('npm:mailparser@3.14.5'),import('npm:html-to-text@10.0.1')]);return {nodemailer,ImapFlow,simpleParser,htmlToText};}
 function imap(ImapFlow:any,password:string){return new ImapFlow({host:'imap.ionos.de',port:993,secure:true,auth:{user:MAILBOX,pass:password},logger:false,socketTimeout:25000,connectionTimeout:15000,tls:{minVersion:'TLSv1.2'}});}
@@ -210,7 +228,7 @@ Deno.serve(async(req:Request)=>{
    const attachments=[];let total=0;
    for(const id of [...new Set(b.attachment_ids)]){const a=ok(await sb.from('booking_media').select('*').eq('id',id).eq('status','ready').eq('kind','file').single());if(a.opportunity_id&&a.opportunity_id!==lead.opportunity_id)throw Error('Attachment belongs to another lead.');total+=a.size_bytes;if(total>10*1024*1024)throw Error('Keep email attachments under 10 MB in total; use YouTube or SoundCloud links for large media.');const file=ok(await sb.storage.from('booking-media').download(a.storage_path));attachments.push({filename:a.filename,content:Buffer.from(await file.arrayBuffer()),contentType:a.mime_type});}
    let replyMessage:string|undefined;if(b.reply_to_id){const parent=ok(await sb.from('booking_mail_messages').select('message_id').eq('id',b.reply_to_id).eq('opportunity_id',lead.opportunity_id).single());replyMessage=/^<[^<>\r\n ]+>$/.test(parent.message_id||'')?parent.message_id:undefined;}
-   const generator=nodemailer.createTransport({streamTransport:true,buffer:true,newline:'windows'}),compiled=await generator.sendMail({from:`Warren Will Booking <${MAILBOX}>`,replyTo:MAILBOX,to:recipient,subject:b.subject,text:b.body,inReplyTo:replyMessage,references:replyMessage,attachments,disableFileAccess:true,disableUrlAccess:true,messageId:`<ww-${b.id}@warrenwilliam.de>`});
+   const generator=nodemailer.createTransport({streamTransport:true,buffer:true,newline:'windows'}),compiled=await generator.sendMail({from:`Warren Will Booking <${MAILBOX}>`,replyTo:MAILBOX,to:recipient,subject:b.subject,text:b.body,html:b.layout==="warren_club_photo"?visualPitch(b.body):undefined,inReplyTo:replyMessage,references:replyMessage,attachments,disableFileAccess:true,disableUrlAccess:true,messageId:`<ww-${b.id}@warrenwilliam.de>`});
    const claim=await sb.from('booking_mail_messages').insert({id:b.id,opportunity_id:lead.opportunity_id,direction:'outbound',sender:MAILBOX,recipient,subject:b.subject,body_text:b.body,state:'sending',message_id:compiled.messageId,reply_to_message_id:replyMessage||null,attachment_ids:b.attachment_ids,created_by:identity.actor});if(claim.error){if(claim.error.code==='23505')throw Error('Another email for this lead is sending or needs its delivery result checked. Refresh the conversation before trying again.');throw Error('Could not reserve the email. Nothing was sent.');}
    const transport=smtp(nodemailer,password);let accepted=false,savedCopy=false;
    try{
