@@ -39,7 +39,7 @@
         "image":"https://www.warrenwill.net/assets/hero-poster.jpg",
         "priceRange":"€€",
         "address":{"@type":"PostalAddress","postalCode":"81675","addressLocality":"München","addressCountry":"DE"},
-        "areaServed":["München","München Umland","Bayern"],
+        "areaServed":["München","München Umland","Augsburg","Rosenheim","Ingolstadt","Freising","Bayern"],
         "sameAs":[
           "https://www.instagram.com/warrenwillmusic/",
           "https://www.youtube.com/@warrenwillmusic",
@@ -270,7 +270,7 @@
     footer{padding:36px 0}.foot{display:flex;justify-content:space-between;gap:20px;align-items:center}.foot p,.foot a{font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.foot nav{display:flex;flex-wrap:wrap;gap:16px}.foot a:hover{color:var(--gold)}
     @media(max-width:850px){.catalog,.rules,.form-grid{grid-template-columns:1fr}.bundles,.steps{grid-template-columns:1fr}.form-grid{gap:34px}.head{display:block}.head p{margin-top:14px}.foot{display:block}.foot nav{margin-top:18px}}
     @media(max-width:560px){.wrap{width:min(100% - 28px,1180px)}.hero{padding:68px 0 58px}.word{font-size:17px}.back{font-size:8px}.row,.checks{grid-template-columns:1fr}.catalog{grid-template-columns:1fr}.item{min-height:220px;padding:24px}section{padding:64px 0}.btn{width:100%}}
-  .bundle p{font-size:16px;line-height:1.6;color:var(--muted);margin:14px 0 22px}.price small,.model,.quote,.checks label{font-size:14px}.item{min-height:210px}.item h3{font-size:30px}.item .num{margin-bottom:22px}.shot{overflow:hidden;background:#0c0c0c}.shot img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9)}.item.has-shot{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,44%) 1fr;column-gap:34px;align-items:center;padding:0;min-height:0}.item.has-shot .shot{height:420px}.item.has-shot .txt{padding:30px 30px 30px 0;display:flex;flex-direction:column}.item.has-shot .price{margin-top:14px}.bundle .shot{margin:-28px -28px 20px;aspect-ratio:16/10}@media(max-width:760px){.item.has-shot{grid-template-columns:1fr}.item.has-shot .shot{height:300px}.item.has-shot .txt{padding:24px}}</style>
+  .bundle p{font-size:16px;line-height:1.6;color:var(--muted);margin:14px 0 22px}.price small,.model,.quote,.checks label{font-size:14px}.item{min-height:210px}.item h3{font-size:30px}.item .num{margin-bottom:22px}.shot{overflow:hidden;background:#0c0c0c}.shot img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9)}.item.has-shot{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,44%) 1fr;column-gap:34px;align-items:center;padding:0;min-height:0}.item.has-shot .shot{height:420px}.item.has-shot .txt{padding:30px 30px 30px 0;display:flex;flex-direction:column}.item.has-shot .price{margin-top:14px}.bundle .shot{margin:-28px -28px 20px;aspect-ratio:16/10}@media(max-width:760px){.item.has-shot{grid-template-columns:1fr}.item.has-shot .shot{height:300px}.item.has-shot .txt{padding:24px}}.add{background:none;border:1px solid var(--gold-dim);color:var(--gold);font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:10px 14px;margin-top:14px;cursor:pointer;align-self:flex-start;text-align:left}.add:hover{border-color:var(--gold)}.add[aria-pressed=true]{background:var(--gold);color:#000;border-color:var(--gold)}.finder{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.pick{background:#080808;border:1px solid var(--line);color:var(--text);padding:26px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px}.pick:hover,.pick[aria-pressed=true]{border-color:var(--gold)}.pick b{font-family:var(--bebas);font-weight:400;font-size:32px;letter-spacing:.06em}.pick small{color:var(--muted);font-size:14px;line-height:1.55}.quotebox{border:1px solid var(--gold-dim);padding:18px;background:#080808}.quotebox table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}.quotebox td{padding:6px 0;border-bottom:1px solid var(--line)}.quotebox td:last-child{text-align:right;white-space:nowrap}.quotebox .tot td{font-family:var(--bebas);font-size:24px;letter-spacing:.05em;border:0;padding-top:12px}.ok{color:#5fd08a}.no{color:#e07a5f}body:has(.cartbar:not([hidden])){padding-bottom:72px}.cartbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(5,5,5,.96);border-top:1px solid var(--gold-dim);padding:12px 0;backdrop-filter:blur(10px)}.cartbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px}.cartbar span{font-family:var(--mono);font-size:12px;letter-spacing:.06em}.cartbar .btn{width:auto;padding:12px 18px}@media(max-width:850px){.finder{grid-template-columns:1fr}}</style>
 </head>
 <body>
   <header class="top">
@@ -291,38 +291,49 @@
       </div>
     </section>
 
-    <section id="equipment" aria-labelledby="equipment-h">
+    <section id="setup-finder" aria-labelledby="finder-h">
       <div class="wrap">
-        <div class="head"><div><p class="mono">Mietpreisliste pro Tag / 24 Stunden</p><h2 id="equipment-h">EINZELGERÄTE</h2></div><p>Alle Preise gelten pro Tag beziehungsweise für bis zu 24 Stunden und zzgl. Kaution. Kein gesonderter Ausweis der Mehrwertsteuer.</p></div>
-        <div class="catalog">
-          <article class="item"><span class="num mono">01 · Lautsprecher</span><h3>Bose L1 Pro8, einzeln</h3><p>Säulen-PA mit integriertem Mixer – ideal für Hauspartys, Empfänge und kleinere Events.</p><div class="price">125 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></article>
-          <article class="item"><span class="num mono">02 · Lautsprecher</span><h3>2× Bose L1 Pro8</h3><p>Stereo-Paar für mehr Fläche und Druck im Bass – die PA-Basis für Event-Setups.</p><div class="price">220 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></article>
-          <article class="item has-shot"><figure class="shot"><img src="assets/rental/cdj-3000.jpg" alt="Pioneer CDJ-3000 in Weiß von oben mit Jog wheel und Display" loading="lazy" decoding="async"/></figure><div class="txt"><span class="num mono">03 · DJ-Equipment</span><h3>Pioneer CDJ-3000, einzeln</h3><p>Club-Standard-Player mit großem Touch-Display, Jog wheel, Hot Cues und Waveform-Ansicht; spielt direkt vom USB drive.</p><div class="price">80 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></div></article>
-          <article class="item"><span class="num mono">04 · DJ-Equipment</span><h3>Pioneer CDJ-2000NXS2, einzeln</h3><p>Bewährter Club-Player mit präzisem Jog wheel, Tempo fader und Cue points – günstige Alternative zum CDJ-3000.</p><div class="price">65 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></article>
-          <article class="item"><span class="num mono">05 · DJ-Equipment</span><h3>Pioneer XDJ-RX2</h3><p>All-in-one-System: zwei Decks und DJ mixer in einem Gerät. USB drive einstecken und loslegen.</p><div class="price">65 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></article>
-          <article class="item has-shot"><figure class="shot"><img src="assets/rental/djm-v10.jpg" alt="Pioneer DJM-V10 DJ mixer in Weiß mit Channel fadern und EQ-Reglern" loading="lazy" decoding="async"/></figure><div class="txt"><span class="num mono">06 · DJ-Equipment</span><h3>Pioneer DJM-V10</h3><p>Sechs-Kanal-DJ mixer mit 4-Band-EQ, Filter und Send-Effekten wie Echo und Reverb – für feine Transitions und lange Blends.</p><div class="price">75 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></div></article>
-          <article class="item has-shot"><figure class="shot"><img src="assets/rental/rmx-1000.jpg" alt="Pioneer RMX-1000 Effekt-Unit auf dem Pult im Club" loading="lazy" decoding="async"/></figure><div class="txt"><span class="num mono">07 · DJ-Equipment</span><h3>Pioneer RMX-1000</h3><p>Effekt-Unit für Build-ups, Breaks und den Drop – Filter, Echo und Reverb live über den Mix legen.</p><div class="price">40 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></div></article>
-          <article class="item"><span class="num mono">08 · Kopfhörer</span><h3>Sennheiser HD 25</h3><p>Robuster DJ-Kopfhörer mit starker Isolation – der Klassiker fürs Beatmatching über den Headphone cue.</p><div class="price">15 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></article>
-          <article class="item"><span class="num mono">09 · Kopfhörer</span><h3>Beyerdynamic DT 770 Pro</h3><p>Geschlossener Studio-Kopfhörer, sehr bequem für lange Sets und Vorbereitung.</p><div class="price">20 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></article>
-          <article class="item"><span class="num mono">10 · Kopfhörer</span><h3>AKG K872</h3><p>Geschlossener Referenz-Kopfhörer mit sehr detaillierten High-, Mid- und Low-Frequenzen.</p><div class="price">35 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></article>
-          <article class="item"><span class="num mono">11 · Licht</span><h3>Stairville SonicPulse LED Bar 10</h3><p>LED-Lichtleiste mit Sound-to-Light – bringt Bewegung auf kleine Floors und DJ-Booths.</p><div class="price">30 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="model">Verfügbarkeit anfragen →</a></article>
+        <div class="head"><div><p class="mono">Setup-Finder</p><h2 id="finder-h">WAS PASST ZU DEINEM EVENT?</h2></div><p>Drei typische Anlässe – ein Klick legt das passende Setup in deine Anfrage. Du kannst danach alles anpassen.</p></div>
+        <div class="finder">
+          <button type="button" class="pick" data-add="compact_hd"><span class="mono">Hausparty · Geburtstag</span><b>Kompakt-Setup</b><small>XDJ-RX2 + HD 25 · 70 € / Tag. Optional dazu: Bose L1 Pro8 als PA.</small></button>
+          <button type="button" class="pick" data-add="club"><span class="mono">Clubnacht · Bar · Artist</span><b>Club-Setup</b><small>2× CDJ-3000 + DJM-V10 · 215 € / Tag. Club-Standard, den jeder DJ kennt.</small></button>
+          <button type="button" class="pick" data-add="event"><span class="mono">Hochzeit · Firmenevent · Open Air</span><b>Full Event Setup</b><small>Club-Setup + 2× Bose L1 Pro8 · 395 € / Tag. Komplett mit PA.</small></button>
         </div>
       </div>
     </section>
 
     <section id="bundles" aria-labelledby="bundles-h">
       <div class="wrap">
-        <div class="head"><div><p class="mono">02 · Kuratierte Sets</p><h2 id="bundles-h">BUNDLES</h2></div><p>Weniger Schnittstellen, ein Angebot. Bundles werden nach Verfügbarkeit und benötigter Spielzeit zusammengestellt.</p></div>
+        <div class="head"><div><p class="mono">01 · Komplett-Setups</p><h2 id="bundles-h">BUNDLES</h2></div><p>Die meisten Events brauchen ein komplettes Setup: weniger Schnittstellen, ein Preis. Einfach hinzufügen, Datum wählen, Verfügbarkeit sehen.</p></div>
         <div class="bundles">
-          <article class="bundle"><figure class="shot"><img src="assets/rental/club-setup.jpg" alt="Club-Setup: zwei Pioneer CDJ-3000 und DJM-V10 in Weiß" loading="lazy" decoding="async"/></figure><h3>Club-Setup</h3><p>2× Pioneer CDJ-3000 + Pioneer DJM-V10</p><div class="price">215 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="quote">Verfügbarkeit anfragen →</a></article>
-          <article class="bundle"><figure class="shot"><img src="assets/rental/club-setup-fx.jpg" alt="DJ-Booth mit CDJs, DJ mixer und RMX-1000 Effekt-Unit" loading="lazy" decoding="async"/></figure><h3>Club-Setup FX</h3><p>2× Pioneer CDJ-3000 + Pioneer DJM-V10 + Pioneer RMX-1000</p><div class="price">245 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="quote">Verfügbarkeit anfragen →</a></article>
-          <article class="bundle"><figure class="shot"><img src="assets/rental/full-event-setup.jpg" alt="Zwei CDJ-3000 und DJM-V10 aufgebaut für ein Event" loading="lazy" decoding="async"/></figure><h3>Full Event Setup</h3><p>2× Pioneer CDJ-3000 + Pioneer DJM-V10 + 2× Bose L1 Pro8</p><div class="price">395 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="quote">Verfügbarkeit anfragen →</a></article>
-          <article class="bundle"><figure class="shot"><img src="assets/rental/full-event-setup-fx.jpg" alt="Komplettes DJ-Setup mit Effekt-Unit in der Booth" loading="lazy" decoding="async"/></figure><h3>Full Event Setup FX</h3><p>2× Pioneer CDJ-3000 + Pioneer DJM-V10 + Pioneer RMX-1000 + 2× Bose L1 Pro8</p><div class="price">420 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="quote">Verfügbarkeit anfragen →</a></article>
-          <article class="bundle"><h3>Kompakt-Setup / HD 25</h3><p>Pioneer XDJ-RX2 + Sennheiser HD 25</p><div class="price">70 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="quote">Verfügbarkeit anfragen →</a></article>
-          <article class="bundle"><h3>Kompakt-Setup / DT 770</h3><p>Pioneer XDJ-RX2 + Beyerdynamic DT 770 Pro</p><div class="price">75 € <small>/ Tag · bis zu 24 h</small></div><a href="#anfrage" class="quote">Verfügbarkeit anfragen →</a></article>
+          <article data-code="club" class="bundle"><figure class="shot"><img src="assets/rental/club-setup.jpg" alt="Club-Setup: zwei Pioneer CDJ-3000 und DJM-V10 in Weiß" loading="lazy" decoding="async"/></figure><h3>Club-Setup</h3><p>2× Pioneer CDJ-3000 + Pioneer DJM-V10</p><div class="price">215 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="quote add" data-add="club" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="club_plus" class="bundle"><figure class="shot"><img src="assets/rental/club-setup-fx.jpg" alt="DJ-Booth mit CDJs, DJ mixer und RMX-1000 Effekt-Unit" loading="lazy" decoding="async"/></figure><h3>Club-Setup FX</h3><p>2× Pioneer CDJ-3000 + Pioneer DJM-V10 + Pioneer RMX-1000</p><div class="price">245 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="quote add" data-add="club_plus" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="event" class="bundle"><figure class="shot"><img src="assets/rental/full-event-setup.jpg" alt="Zwei CDJ-3000 und DJM-V10 aufgebaut für ein Event" loading="lazy" decoding="async"/></figure><h3>Full Event Setup</h3><p>2× Pioneer CDJ-3000 + Pioneer DJM-V10 + 2× Bose L1 Pro8</p><div class="price">395 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="quote add" data-add="event" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="event_plus" class="bundle"><figure class="shot"><img src="assets/rental/full-event-setup-fx.jpg" alt="Komplettes DJ-Setup mit Effekt-Unit in der Booth" loading="lazy" decoding="async"/></figure><h3>Full Event Setup FX</h3><p>2× Pioneer CDJ-3000 + Pioneer DJM-V10 + Pioneer RMX-1000 + 2× Bose L1 Pro8</p><div class="price">420 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="quote add" data-add="event_plus" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="compact_hd" class="bundle"><h3>Kompakt-Setup / HD 25</h3><p>Pioneer XDJ-RX2 + Sennheiser HD 25</p><div class="price">70 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="quote add" data-add="compact_hd" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="compact_dt" class="bundle"><h3>Kompakt-Setup / DT 770</h3><p>Pioneer XDJ-RX2 + Beyerdynamic DT 770 Pro</p><div class="price">75 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="quote add" data-add="compact_dt" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
         </div>
       </div>
     </section>
+    <section id="equipment" aria-labelledby="equipment-h">
+      <div class="wrap">
+        <div class="head"><div><p class="mono">02 · Mietpreisliste pro Tag / 24 Stunden</p><h2 id="equipment-h">EINZELGERÄTE</h2></div><p>Alle Preise gelten pro Tag beziehungsweise für bis zu 24 Stunden und zzgl. Kaution. Kein gesonderter Ausweis der Mehrwertsteuer.</p></div>
+        <div class="catalog">
+          <article data-code="bose" class="item"><span class="num mono">01 · Lautsprecher</span><h3>Bose L1 Pro8, einzeln</h3><p>Säulen-PA mit integriertem Mixer – ideal für Hauspartys, Empfänge und kleinere Events.</p><div class="price">125 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="bose" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="bose_pair" class="item"><span class="num mono">02 · Lautsprecher</span><h3>2× Bose L1 Pro8</h3><p>Stereo-Paar für mehr Fläche und Druck im Bass – die PA-Basis für Event-Setups.</p><div class="price">220 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="bose_pair" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="cdj3000" class="item has-shot"><figure class="shot"><img src="assets/rental/cdj-3000.jpg" alt="Pioneer CDJ-3000 in Weiß von oben mit Jog wheel und Display" loading="lazy" decoding="async"/></figure><div class="txt"><span class="num mono">03 · DJ-Equipment</span><h3>Pioneer CDJ-3000, einzeln</h3><p>Club-Standard-Player mit großem Touch-Display, Jog wheel, Hot Cues und Waveform-Ansicht; spielt direkt vom USB drive.</p><div class="price">80 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="cdj3000" aria-pressed="false">+ Zur Anfrage hinzufügen</button></div></article>
+          <article data-code="cdj2000" class="item"><span class="num mono">04 · DJ-Equipment</span><h3>Pioneer CDJ-2000NXS2, einzeln</h3><p>Bewährter Club-Player mit präzisem Jog wheel, Tempo fader und Cue points – günstige Alternative zum CDJ-3000.</p><div class="price">65 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="cdj2000" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="rx2" class="item"><span class="num mono">05 · DJ-Equipment</span><h3>Pioneer XDJ-RX2</h3><p>All-in-one-System: zwei Decks und DJ mixer in einem Gerät. USB drive einstecken und loslegen.</p><div class="price">65 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="rx2" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="v10" class="item has-shot"><figure class="shot"><img src="assets/rental/djm-v10.jpg" alt="Pioneer DJM-V10 DJ mixer in Weiß mit Channel fadern und EQ-Reglern" loading="lazy" decoding="async"/></figure><div class="txt"><span class="num mono">06 · DJ-Equipment</span><h3>Pioneer DJM-V10</h3><p>Sechs-Kanal-DJ mixer mit 4-Band-EQ, Filter und Send-Effekten wie Echo und Reverb – für feine Transitions und lange Blends.</p><div class="price">75 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="v10" aria-pressed="false">+ Zur Anfrage hinzufügen</button></div></article>
+          <article data-code="rmx" class="item has-shot"><figure class="shot"><img src="assets/rental/rmx-1000.jpg" alt="Pioneer RMX-1000 Effekt-Unit auf dem Pult im Club" loading="lazy" decoding="async"/></figure><div class="txt"><span class="num mono">07 · DJ-Equipment</span><h3>Pioneer RMX-1000</h3><p>Effekt-Unit für Build-ups, Breaks und den Drop – Filter, Echo und Reverb live über den Mix legen.</p><div class="price">40 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="rmx" aria-pressed="false">+ Zur Anfrage hinzufügen</button></div></article>
+          <article data-code="hd25" class="item"><span class="num mono">08 · Kopfhörer</span><h3>Sennheiser HD 25</h3><p>Robuster DJ-Kopfhörer mit starker Isolation – der Klassiker fürs Beatmatching über den Headphone cue.</p><div class="price">15 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="hd25" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="dt770" class="item"><span class="num mono">09 · Kopfhörer</span><h3>Beyerdynamic DT 770 Pro</h3><p>Geschlossener Studio-Kopfhörer, sehr bequem für lange Sets und Vorbereitung.</p><div class="price">20 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="dt770" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="k872" class="item"><span class="num mono">10 · Kopfhörer</span><h3>AKG K872</h3><p>Geschlossener Referenz-Kopfhörer mit sehr detaillierten High-, Mid- und Low-Frequenzen.</p><div class="price">35 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="k872" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+          <article data-code="ledbar" class="item"><span class="num mono">11 · Licht</span><h3>Stairville SonicPulse LED Bar 10</h3><p>LED-Lichtleiste mit Sound-to-Light – bringt Bewegung auf kleine Floors und DJ-Booths.</p><div class="price">30 € <small>/ Tag · bis zu 24 h</small></div><button type="button" class="model add" data-add="ledbar" aria-pressed="false">+ Zur Anfrage hinzufügen</button></article>
+        </div>
+      </div>
+    </section>
+
 
     <section id="ablauf" aria-labelledby="ablauf-h">
       <div class="wrap">
@@ -353,22 +364,23 @@
 
     <section id="anfrage" aria-labelledby="inquiry-h">
       <div class="wrap form-grid">
-        <div class="pitch"><p class="mono">05 · Verfügbarkeit</p><h2 id="inquiry-h">JETZT<br>ANFRAGEN.</h2><p>Fülle die wichtigsten Eckdaten aus. Wir melden uns innerhalb von 48 Stunden mit Verfügbarkeit, Rückfragen oder einem konkreten Angebot.</p><a class="contact" href="mailto:booking@warrenwilliam.de?subject=Equipment%20Rental%20Munich">booking@warrenwilliam.de ↗</a><a class="contact" href="https://wa.me/4915111625271?text=Servus%20Warren%2C%20ich%20m%C3%B6chte%20DJ-Equipment%20in%20M%C3%BCnchen%20mieten." target="_blank" rel="noopener">WhatsApp: +49 151 11625271 ↗</a></div>
+        <div class="pitch"><p class="mono">05 · Verfügbarkeit</p><h2 id="inquiry-h">JETZT<br>ANFRAGEN.</h2><p>Fülle die wichtigsten Eckdaten aus. Wir melden uns innerhalb von 48 Stunden mit Verfügbarkeit, Rückfragen oder einem konkreten Angebot.</p><a class="contact" href="mailto:booking@warrenwilliam.de?subject=Equipment%20Rental%20Munich">booking@warrenwilliam.de ↗</a><a class="contact" href="https://wa.me/4915111625271?text=Servus%20Warren%2C%20ich%20m%C3%B6chte%20DJ-Equipment%20in%20M%C3%BCnchen%20mieten." target="_blank" rel="noopener">WhatsApp: +49 151 11625271 ↗</a><p class="note" style="margin-top:18px">Auch für <a href="dj-equipment-mieten-augsburg.html" style="text-decoration:underline">Augsburg</a>, <a href="dj-equipment-mieten-rosenheim.html" style="text-decoration:underline">Rosenheim</a>, <a href="dj-equipment-mieten-ingolstadt.html" style="text-decoration:underline">Ingolstadt &amp; Freising</a> · <a href="dj-anlage-mieten-hochzeit-muenchen.html" style="text-decoration:underline">DJ-Anlage für Hochzeiten</a> · <a href="cdj-3000-mieten-muenchen.html" style="text-decoration:underline">CDJ-3000 mieten</a></p></div>
         <div>
           <form class="form" id="rentalForm" novalidate>
             <input type="text" id="rtWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"/>
             <div class="row"><input class="fi" id="rtName" type="text" placeholder="Name / Firma *" required/><input class="fi" id="rtEmail" type="email" placeholder="E-Mail *" required/></div>
             <div class="row"><input class="fi" id="rtPhone" type="tel" placeholder="Telefon / WhatsApp"/><select class="fi" id="rtCustomer"><option value="">Kundentyp</option><option>Artist / DJ</option><option>Venue / Club</option><option>Eventagentur</option><option>Privatperson</option><option>Unternehmen</option></select></div>
-            <fieldset class="fieldset"><legend>Gewünschtes Equipment *</legend><div class="checks"><label><input type="checkbox" name="gear" value="Bose L1 Pro8, einzeln"/>Bose L1 Pro8, einzeln · 125 €</label><label><input type="checkbox" name="gear" value="2× Bose L1 Pro8"/>2× Bose L1 Pro8 · 220 €</label><label><input type="checkbox" name="gear" value="Pioneer CDJ-3000, einzeln"/>Pioneer CDJ-3000, einzeln · 80 €</label><label><input type="checkbox" name="gear" value="Pioneer CDJ-2000NXS2, einzeln"/>Pioneer CDJ-2000NXS2, einzeln · 65 €</label><label><input type="checkbox" name="gear" value="Pioneer DJM-V10"/>Pioneer DJM-V10 · 75 €</label><label><input type="checkbox" name="gear" value="Pioneer XDJ-RX2"/>Pioneer XDJ-RX2 · 65 €</label><label><input type="checkbox" name="gear" value="Pioneer RMX-1000"/>Pioneer RMX-1000 · 40 €</label><label><input type="checkbox" name="gear" value="Sennheiser HD 25"/>Sennheiser HD 25 · 15 €</label><label><input type="checkbox" name="gear" value="Beyerdynamic DT 770 Pro"/>Beyerdynamic DT 770 Pro · 20 €</label><label><input type="checkbox" name="gear" value="AKG K872"/>AKG K872 · 35 €</label><label><input type="checkbox" name="gear" value="Stairville SonicPulse LED Bar 10"/>Stairville SonicPulse LED Bar 10 · 30 €</label><label><input type="checkbox" name="gear" value="Club-Setup"/>Club-Setup · 215 €</label><label><input type="checkbox" name="gear" value="Club-Setup FX"/>Club-Setup FX · 245 €</label><label><input type="checkbox" name="gear" value="Full Event Setup"/>Full Event Setup · 395 €</label><label><input type="checkbox" name="gear" value="Full Event Setup FX"/>Full Event Setup FX · 420 €</label><label><input type="checkbox" name="gear" value="Kompakt-Setup / HD 25"/>Kompakt-Setup / HD 25 · 70 €</label><label><input type="checkbox" name="gear" value="Kompakt-Setup / DT 770"/>Kompakt-Setup / DT 770 · 75 €</label></div></fieldset>
+            <fieldset class="fieldset"><legend>Gewünschtes Equipment *</legend><div class="checks"><label><input type="checkbox" name="gear" value="Bose L1 Pro8, einzeln" data-code="bose"/>Bose L1 Pro8, einzeln · 125 €</label><label><input type="checkbox" name="gear" value="2× Bose L1 Pro8" data-code="bose_pair"/>2× Bose L1 Pro8 · 220 €</label><label><input type="checkbox" name="gear" value="Pioneer CDJ-3000, einzeln" data-code="cdj3000"/>Pioneer CDJ-3000, einzeln · 80 €</label><label><input type="checkbox" name="gear" value="Pioneer CDJ-2000NXS2, einzeln" data-code="cdj2000"/>Pioneer CDJ-2000NXS2, einzeln · 65 €</label><label><input type="checkbox" name="gear" value="Pioneer DJM-V10" data-code="v10"/>Pioneer DJM-V10 · 75 €</label><label><input type="checkbox" name="gear" value="Pioneer XDJ-RX2" data-code="rx2"/>Pioneer XDJ-RX2 · 65 €</label><label><input type="checkbox" name="gear" value="Pioneer RMX-1000" data-code="rmx"/>Pioneer RMX-1000 · 40 €</label><label><input type="checkbox" name="gear" value="Sennheiser HD 25" data-code="hd25"/>Sennheiser HD 25 · 15 €</label><label><input type="checkbox" name="gear" value="Beyerdynamic DT 770 Pro" data-code="dt770"/>Beyerdynamic DT 770 Pro · 20 €</label><label><input type="checkbox" name="gear" value="AKG K872" data-code="k872"/>AKG K872 · 35 €</label><label><input type="checkbox" name="gear" value="Stairville SonicPulse LED Bar 10" data-code="ledbar"/>Stairville SonicPulse LED Bar 10 · 30 €</label><label><input type="checkbox" name="gear" value="Club-Setup" data-code="club"/>Club-Setup · 215 €</label><label><input type="checkbox" name="gear" value="Club-Setup FX" data-code="club_plus"/>Club-Setup FX · 245 €</label><label><input type="checkbox" name="gear" value="Full Event Setup" data-code="event"/>Full Event Setup · 395 €</label><label><input type="checkbox" name="gear" value="Full Event Setup FX" data-code="event_plus"/>Full Event Setup FX · 420 €</label><label><input type="checkbox" name="gear" value="Kompakt-Setup / HD 25" data-code="compact_hd"/>Kompakt-Setup / HD 25 · 70 €</label><label><input type="checkbox" name="gear" value="Kompakt-Setup / DT 770" data-code="compact_dt"/>Kompakt-Setup / DT 770 · 75 €</label></div></fieldset>
             <div class="row"><label><span class="note">Abholung / Start *</span><input class="fi" id="rtStart" type="datetime-local" required/></label><label><span class="note">Rückgabe / Ende *</span><input class="fi" id="rtEnd" type="datetime-local" required/></label></div>
             <div class="row"><input class="fi" id="rtLocation" type="text" placeholder="Einsatzort / Venue"/><select class="fi" id="rtLogistics"><option value="Selbstabholung">Selbstabholung München</option><option value="Lieferung">Lieferung anfragen</option><option value="Lieferung + Aufbau">Lieferung + Aufbau anfragen</option></select></div>
             <div class="row"><select class="fi" id="rtUse"><option value="Indoor">Indoor</option><option value="Outdoor">Outdoor</option><option value="Indoor / Outdoor offen">Noch offen</option></select><input class="fi" id="rtGuests" type="number" min="1" placeholder="Gästezahl"/></div>
             <textarea class="fi" id="rtMessage" placeholder="Event, benötigte Stückzahl, Anschlüsse, Zeitfenster, Aufbau oder weitere Fragen"></textarea>
+            <div class="quotebox" id="quoteBox" aria-live="polite"><p class="mono">Live-Angebot</p><div id="quoteBody"><p class="note">Equipment auswählen und Mietzeit eingeben – Preis und Verfügbarkeit erscheinen hier sofort.</p></div></div>
             <label class="consent"><input type="checkbox" id="rtConsent" required/><span>Ich stimme der Verarbeitung meiner Angaben zur Bearbeitung der Mietanfrage zu (Art. 6 Abs. 1 lit. b DSGVO). Weitere Informationen in der <a href="datenschutz.html" style="text-decoration:underline">Datenschutzerklärung</a>. *</span></label>
-            <button class="btn gold" type="submit" id="rentalSubmit">Unverbindlich anfragen →</button>
-            <p class="note">Die Anfrage ist unverbindlich und reserviert noch kein Equipment. Die Buchung wird erst nach Annahme des Angebots/Mietvertrags und Eingang der verlangten Zahlungen bestätigt.</p>
+            <button class="btn gold" type="submit" id="rentalSubmit">Unverbindlich reservieren →</button>
+            <p class="note">Deine Reservierungsanfrage ist unverbindlich und wird direkt in unserem Buchungssystem vorgemerkt. Verbindlich wird sie erst mit unserer Bestätigung, deiner Annahme des Angebots/Mietvertrags und Eingang der verlangten Zahlungen.</p>
           </form>
-          <div class="success" id="rentalOk" role="status"><h3>ANFRAGE ERHALTEN.</h3><p>Danke. Deine Anfrage wurde übermittelt. Wir melden uns innerhalb von 48 Stunden mit Verfügbarkeit oder Rückfragen.</p></div>
+          <div class="success" id="rentalOk" role="status"><h3>RESERVIERUNG VORGEMERKT.</h3><p id="rentalOkText">Danke. Deine Anfrage ist in unserem Buchungssystem vorgemerkt. Wir bestätigen Verfügbarkeit und Angebot innerhalb von 48 Stunden.</p></div>
         </div>
       </div>
     </section>
@@ -383,19 +395,58 @@
     </div></section>
   </main>
 
+  <div class="cartbar" id="cartBar" hidden><div class="wrap"><span id="cartText"></span><a class="btn gold" href="#anfrage">Zur Anfrage →</a></div></div>
   <footer><div class="wrap foot"><p>© 2026 WARREN WILL · Equipment Hire · München</p><nav aria-label="Footer"><a href="index.html">DJ &amp; Producer</a><a href="#equipment">Equipment</a><a href="#anfrage">Anfrage</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div></footer>
 
   <script>
     const CRM_URL = 'https://tqwaepvdsvyyfgtlurkm.supabase.co/functions/v1/booking-inquiry';
+    const RENTAL_URL = 'https://tqwaepvdsvyyfgtlurkm.supabase.co/functions/v1/equipment-rental';
     const value = id => document.getElementById(id).value.trim();
+    const boxes = [...document.querySelectorAll('input[name="gear"]')];
+    const euro = c => (c/100).toLocaleString('de-DE',{minimumFractionDigits:0,maximumFractionDigits:2})+' €';
+    const esc = t => String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const selected = () => boxes.filter(b=>b.checked);
+    const priceOf = b => Number((b.parentElement.textContent.match(/·\s*([\d.]+)\s*€/)||[])[1]||0)*100;
+    function syncButtons(){
+      const on = new Set(selected().map(b=>b.dataset.code));
+      document.querySelectorAll('[data-add]').forEach(btn=>{const p=on.has(btn.dataset.add);btn.setAttribute('aria-pressed',p);if(btn.classList.contains('add'))btn.textContent=p?'✓ In der Anfrage':'+ Zur Anfrage hinzufügen';});
+      const sel=selected(),bar=document.getElementById('cartBar');
+      bar.hidden=!sel.length;
+      document.getElementById('cartText').textContent=sel.length?`${sel.length} ausgewählt · ab ${euro(sel.reduce((t,b)=>t+priceOf(b),0))} / Tag`:'';
+    }
+    document.querySelectorAll('[data-add]').forEach(btn=>btn.addEventListener('click',()=>{
+      const box=boxes.find(b=>b.dataset.code===btn.dataset.add); if(!box) return;
+      box.checked = btn.classList.contains('pick') ? true : !box.checked;
+      syncButtons(); refreshQuote();
+      if(btn.classList.contains('pick')) document.getElementById('anfrage').scrollIntoView({behavior:'smooth'});
+    }));
+    let quoteTimer, lastQuote=null;
+    function refreshQuote(){ clearTimeout(quoteTimer); quoteTimer=setTimeout(loadQuote,250); }
+    async function loadQuote(){
+      const body=document.getElementById('quoteBody'), codes=selected().map(b=>b.dataset.code);
+      if(!codes.length){body.innerHTML='<p class="note">Equipment auswählen und Mietzeit eingeben – Preis und Verfügbarkeit erscheinen hier sofort.</p>';lastQuote=null;return;}
+      if(!value('rtStart')||!value('rtEnd')){body.innerHTML='<p class="note">Jetzt Abholung und Rückgabe wählen, um Gesamtpreis und Verfügbarkeit zu sehen.</p>';return;}
+      body.innerHTML='<p class="note">Verfügbarkeit wird geprüft…</p>';
+      try{
+        const r=await fetch(RENTAL_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'availability',start:value('rtStart'),end:value('rtEnd'),codes})});
+        const d=await r.json(); if(!d.ok) throw new Error(d.error||'');
+        lastQuote=d;
+        const rows=codes.map(c=>{const o=d.offers.find(x=>x.code===c);return `<tr><td>${esc(o.name)} <span class="${o.available?'ok':'no'}">${o.available?'● verfügbar':'● ausgebucht'}</span></td><td>${euro(o.total_cents)}</td></tr>`;}).join('');
+        const combo=d.cart.available?'':'<p class="note no">Diese Kombination übersteigt unseren Bestand im Zeitraum – wir schlagen dir eine Alternative vor.</p>';
+        body.innerHTML=`<table>${rows}<tr class="tot"><td>${d.days} ${d.days===1?'Tag':'Tage'} · Gesamt</td><td>${euro(d.cart.total_cents)}</td></tr></table>${combo}<p class="note">Zzgl. Kaution nach Warenwert (100–1.000 €) und ggf. Lieferung/Aufbau. Kein gesonderter Ausweis der MwSt.</p>`;
+      }catch(e){ body.innerHTML=`<p class="note">${esc(e.message||'Live-Preis gerade nicht verfügbar')} – du kannst trotzdem anfragen.</p>`; }
+    }
+    boxes.forEach(b=>b.addEventListener('change',()=>{syncButtons();refreshQuote();}));
+    ['rtStart','rtEnd'].forEach(id=>document.getElementById(id).addEventListener('change',refreshQuote));
     document.getElementById('rentalForm').addEventListener('submit', async event => {
       event.preventDefault();
-      const gear = [...document.querySelectorAll('input[name="gear"]:checked')].map(el => el.value);
+      const sel = selected(), gear = sel.map(el => el.value);
       const requiredOk = value('rtName') && value('rtEmail').includes('@') && value('rtStart') && value('rtEnd') && gear.length && document.getElementById('rtConsent').checked;
       if(!requiredOk){ alert('Bitte Name, gültige E-Mail, Equipment, Mietzeit und Datenschutz-Zustimmung ausfüllen.'); return; }
       if(new Date(value('rtEnd')) <= new Date(value('rtStart'))){ alert('Die Rückgabe muss nach dem Mietbeginn liegen.'); return; }
+      const total = lastQuote ? ` · Live-Angebot ${euro(lastQuote.cart.total_cents)} für ${lastQuote.days} Tag(e), Bestand ${lastQuote.cart.available?'verfügbar':'knapp'}` : '';
       const details = [
-        `Equipment: ${gear.join(', ')}`,
+        `Equipment: ${gear.join(', ')}${total}`,
         `Telefon/WhatsApp: ${value('rtPhone') || '—'}`,
         `Kundentyp: ${value('rtCustomer') || '—'}`,
         `Start: ${value('rtStart')}`,
@@ -410,7 +461,13 @@
       try{
         const response = await fetch(CRM_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'booking',name:value('rtName'),email:value('rtEmail'),event_type:'Equipment rental',event_date:`${value('rtStart')} bis ${value('rtEnd')}`,city_venue:value('rtLocation') || 'München',message:details,website:value('rtWebsite'),source:'equipment-rental-munich'})});
         if(!response.ok) throw new Error('crm');
-        document.getElementById('rentalForm').style.display='none'; document.getElementById('rentalOk').style.display='block';
+        try{
+          const r = await fetch(RENTAL_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'request',start:value('rtStart'),end:value('rtEnd'),codes:sel.map(b=>b.dataset.code),name:value('rtName'),email:value('rtEmail'),phone:value('rtPhone'),customer_type:value('rtCustomer'),location:value('rtLocation'),logistics:value('rtLogistics'),use:value('rtUse'),guests:value('rtGuests'),message:value('rtMessage'),consent:true,website:value('rtWebsite')})});
+          const d = await r.json();
+          if(d.ok && d.total_cents) document.getElementById('rentalOkText').textContent = `Danke. Deine Reservierung (${d.days} ${d.days===1?'Tag':'Tage'}, ${euro(d.total_cents)} zzgl. Kaution) ist in unserem Buchungssystem vorgemerkt. Wir bestätigen Verfügbarkeit und Angebot innerhalb von 48 Stunden.`;
+        }catch(_){}
+        if(window.gtag) gtag('event','generate_lead',{form:'equipment_rental',value:lastQuote?lastQuote.cart.total_cents/100:undefined,currency:'EUR'});
+        document.getElementById('rentalForm').style.display='none'; document.getElementById('rentalOk').style.display='block'; document.getElementById('cartBar').hidden=true;
       }catch(_){
         const subject = encodeURIComponent(`Equipment-Anfrage · ${gear.join(', ')} · ${value('rtStart')}`);
         const body = encodeURIComponent(`Servus Warren / Team,\n\nich möchte Equipment mieten.\n\nName/Firma: ${value('rtName')}\nE-Mail: ${value('rtEmail')}\n${details}\n\n— gesendet über warrenwill.net`);
@@ -418,6 +475,9 @@
         button.disabled=false; button.textContent='E-Mail-Entwurf geöffnet →';
       }
     });
+    const pre = new URLSearchParams(location.search).get('setup');
+    if(pre){ const box=boxes.find(b=>b.dataset.code===pre); if(box){box.checked=true;} }
+    syncButtons();
   </script>
 </body>
 </html>

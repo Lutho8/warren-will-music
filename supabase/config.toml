@@ -24,3 +24,6 @@ verify_jwt = false
 
 [functions.warren-will-buzz-pipeline]
 verify_jwt = false
+
+[functions.equipment-rental]
+verify_jwt = false
