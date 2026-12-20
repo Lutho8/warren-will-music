@@ -46,9 +46,9 @@ test('Provider errors are actionable, sanitized and cannot leave old success vis
 test('An already connected account cannot silently be replaced by another account',async()=>{
  const x=app({row:{account_email:'expected@example.test'}});assert.equal((await x.request({action:'verify'})).body.code,'account_mismatch');assert.equal(x.calls.length,1);assert.equal(x.row.account_email,'expected@example.test');
 });
-test('Audience preview preserves opt-outs, contact review, permission and existing gigs without importing',async()=>{
+test('Audience preview preserves opt-outs, missing email and existing gigs without importing; contact review and outreach basis no longer block',async()=>{
  const base={opportunity_id:randomUUID(),company:'Public venue',verification_status:'verified',email:'booking@example.test',enrichment:{email_permission:'invited',permission_note:'Published artist applications invited'}};
- const x=app({leads:[base,{...base,suppressed:true},{...base,confirmed_gigs:1},{...base,verification_status:'needs_review'},{...base,email:''},{...base,enrichment:{email_permission:'unknown'}}]});const result=await x.request({action:'preview'});assert.equal(result.body.leads.filter(lead=>lead.review_candidate).length,1);assert.equal(result.body.imported,0);assert.equal(result.body.sent,0);assert.equal(x.calls.length,0);assert.equal(x.writes.length,0);
+ const x=app({leads:[base,{...base,suppressed:true},{...base,confirmed_gigs:1},{...base,verification_status:'needs_review'},{...base,email:''},{...base,enrichment:{email_permission:'unknown'}}]});const result=await x.request({action:'preview'});assert.equal(result.body.leads.filter(lead=>lead.review_candidate).length,3);assert.equal(result.body.imported,0);assert.equal(result.body.sent,0);assert.equal(x.calls.length,0);assert.equal(x.writes.length,0);
 });
 test('Unsupported actions cannot import, send or proxy arbitrary URLs',async()=>{
  const x=app();for(const action of ['send','sendNow','import','set_key','webhook','request'])assert.equal((await x.request({action,url:'https://evil.example',api_key:KEY})).status,400);assert.equal(x.calls.length,0);assert.equal(x.writes.length,0);

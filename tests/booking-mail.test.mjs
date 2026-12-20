@@ -57,8 +57,8 @@ test('SMTP MIME round-trip preserves text and attachments; retry with old lead v
  assert.equal((await m.request(m.send)).body.existing,true);assert.equal(m.wire.length,1);
  assert.equal((await m.request({...m.send,to:'another@example.test'})).body.ok,false);assert.equal(m.wire.length,1);
 });
-test('Recipient review, permission, attachment ownership and size are checked before SMTP',async()=>{
- for(const options of [{lead:{suppressed:true}},{lead:{enrichment:{email_permission:'unknown'}}},{file:{opportunity_id:randomUUID()}},{file:{size_bytes:11*1048576}}]){const m=mailbox(options);assert.equal((await m.request(m.send)).body.ok,false);assert.equal(m.wire.length,0);}
+test('Opt-outs, attachment ownership and size are checked before SMTP; outreach basis and verification no longer block',async()=>{
+ for(const options of [{lead:{suppressed:true}},{file:{opportunity_id:randomUUID()}},{file:{size_bytes:11*1048576}}]){const m=mailbox(options);assert.equal((await m.request(m.send)).body.ok,false);assert.equal(m.wire.length,0);}
  const m=mailbox();for(const patch of [{reviewed:false},{subject:'Injected\r\nBcc: other@example.test'},{attachment_ids:Array(6).fill(FILE)},{body:'a'.repeat(6001)}])assert.equal((await m.request({...m.send,...patch})).body.ok,false);assert.equal(m.wire.length,0);
 });
 test('Concurrent prospect change prevents dispatch and uncertain SMTP results cannot auto-retry',async()=>{
@@ -119,7 +119,7 @@ test('Maintenance authentication permits only sync and a fixed-recipient mailbox
  assert.equal((await m.request({...m.send},{'x-booking-sync-token':token})).status,401);
 });
 
-test('An unapproved first pitch never reserves a message or reaches SMTP',async()=>{const x=mailbox({pitchReviewFailure:true});const r=await x.request({action:'send',id:randomUUID(),opportunity_id:LEAD,version:4,to:'booker@example.test',subject:'Not approved',body:'Not reviewed',reviewed:true,attachment_ids:[]});assert.equal(r.status,400);assert.match(r.body.error,/booking readiness/);assert.equal(x.wire.length,0);assert.equal(x.records.length,0);});
+test('Unverified lead without outreach basis or approved draft is sent when the recipient matches',async()=>{const x=mailbox({lead:{verification_status:'needs_review',enrichment:{}},pitchReviewFailure:true});const r=await x.request({...x.send,attachment_ids:[]});assert.equal(r.body.ok,true);assert.equal(x.wire.length,1);assert.equal(x.calls.some(c=>c.name==='booking_pitch_send_review'),false);});
 
 test('Buzz send is opt-in, checks the current integration grant and reuses CRM send validation',async()=>{
  const key='a'.repeat(64);

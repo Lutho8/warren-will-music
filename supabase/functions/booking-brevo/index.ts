@@ -22,9 +22,7 @@ function candidates(leads:any[]){
   const reasons=[];
   if(lead.suppressed||['Do not contact','Not interested'].includes(lead.pipeline_stage))reasons.push('Contact paused or opted out');
   if(Number(lead.confirmed_gigs)>0)reasons.push('Already booked — review separately for rebooking');
-  if(lead.verification_status!=='verified')reasons.push('Business contact needs review');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email||''))reasons.push('Business email missing');
-  if(!['invited','consent','existing_relationship'].includes(lead.enrichment?.email_permission)||!lead.enrichment?.permission_note?.trim())reasons.push('Email outreach basis needs review');
   return {opportunity_id:lead.opportunity_id,company:lead.company,review_candidate:reasons.length===0,reasons};
  });
 }
