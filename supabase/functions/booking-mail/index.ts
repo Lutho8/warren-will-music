@@ -236,7 +236,7 @@ Deno.serve(async(req:Request)=>{
    const transport=smtp(nodemailer,password);let accepted=false,savedCopy=false;
    try{
     const fresh=(await leads()).find((l:any)=>l.opportunity_id===lead.opportunity_id);if(!fresh||fresh.suppressed||fresh.email!==lead.email||fresh.version!==b.version)throw Error('lead_changed');
-    try{await reviewPitch();}catch{throw Error('lead_changed');}
+    if(!ownerApproved){try{await reviewPitch();}catch{throw Error('lead_changed');}}
     const sent=await transport.sendMail({envelope:{from:MAILBOX,to:[recipient]},raw:compiled.message});accepted=sent.accepted?.some((x:any)=>String(x).toLowerCase()===recipient.toLowerCase())===true;if(!accepted)throw Error('smtp_not_accepted');
     const client=imap(ImapFlow,password);try{await client.connect();const boxes=await client.list(),folder=boxes.find((x:any)=>x.specialUse==='\\Sent');if(folder){await client.append(folder.path,compiled.message,['\\Seen']);savedCopy=true;}}catch{}finally{await client.logout().catch(()=>{});}
     ok(await sb.rpc('booking_mail_finish',{actor:identity.actor,p:{id:b.id,opportunity_id:lead.opportunity_id,direction:'outbound',subject:b.subject,message_id:compiled.messageId,created_at:new Date().toISOString(),follow_up_date:businessDays(),sent_copy_saved:savedCopy}}));
