@@ -3,6 +3,7 @@
 // request: stores non-binding draft equipment_bookings (one per offer) on the CRM contact.
 // Drafts never block stock; the team confirms them in the CRM (status reserved), which then blocks the dates.
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { dueStage, groups, sendStage, type Row } from "./nurture.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -44,6 +45,7 @@ Deno.serve(async (req: Request) => {
   let b: Record<string, unknown>;
   try { b = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }
   const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  if (b.action === "nurture_job") return nurtureJob(req, sb);
   try {
     const { start, end } = parseRange(b);
     const [{ data: offers, error: e1 }, { data: inv, error: e2 }, { data: busy, error: e3 }] = await Promise.all([
@@ -75,6 +77,7 @@ Deno.serve(async (req: Request) => {
       const { data: contact } = await sb.from("contacts").select("id").eq("email", email).maybeSingle();
       const details = {
         source: "website-rental", phone: clean(b.phone, 60), customer_type: clean(b.customer_type, 60), location: clean(b.location, 200),
+        request_id: crypto.randomUUID(), email, occasion: clean(b.occasion, 60),
         logistics: clean(b.logistics, 60), use: clean(b.use, 60), guests: clean(String(b.guests ?? ""), 10), message: clean(b.message, 3000),
         requested_at: new Date().toISOString(), stock_available_at_request: cart.ok, stock_short: cart.short,
       };
@@ -82,13 +85,40 @@ Deno.serve(async (req: Request) => {
         const o = list.find((x) => x.code === c)!;
         return { customer_name: name, contact_id: contact?.id ?? null, starts_at: start.toISOString(), ends_at: end.toISOString(), status: "draft", offer_code: o.code, components: o.components, total_cents: o.price_cents * days, notes: `Website-Anfrage (unverbindlich) · ${email}`, rental_details: details };
       });
-      const { data: saved, error } = await sb.from("equipment_bookings").insert(rows).select("id");
+      const { data: saved, error } = await sb.from("equipment_bookings").insert(rows).select("id,status,starts_at,ends_at,offer_code,total_cents,customer_name,rental_details");
       if (error) return json({ ok: false, error: "Anfrage konnte nicht gespeichert werden." }, 500);
       await sb.from("crm_audit").insert({ actor: "website", action: "equipment_rental_request", entity_id: saved?.map((s) => s.id).join(","), details: { email, codes, days } });
-      return json({ ok: true, booking_ids: saved?.map((s) => s.id), days, available: cart.ok, total_cents: rows.reduce((s, r) => s + r.total_cents, 0) });
+      let confirmation_sent = false;
+      try {
+        const g = groups((saved || []) as Row[])[0];
+        if (g) confirmation_sent = (await sendStage(sb, g, "confirm", Object.fromEntries(list.map((o) => [o.code, o.name])))).ok;
+      } catch { /* the scheduled job retries the confirmation */ }
+      return json({ ok: true, confirmation_sent, booking_ids: saved?.map((s) => s.id), days, available: cart.ok, total_cents: rows.reduce((s, r) => s + r.total_cents, 0) });
     }
     return json({ ok: false, error: "unknown action" }, 400);
   } catch (e) {
     return json({ ok: false, error: e instanceof Error ? e.message : "Fehler" }, 400);
   }
 });
+
+// Scheduled job: sends due confirm / checklist / thanks emails. Authorised by a random token kept in Vault
+// (rental_nurture_token); only its SHA-256 hash is stored in rental_nurture_state.
+async function nurtureJob(req: Request, sb: any) {
+  const token = req.headers.get("x-rental-nurture-token") || "";
+  const hash = token ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))).map((x) => x.toString(16).padStart(2, "0")).join("") : "";
+  const { data: state } = await sb.from("rental_nurture_state").select("token_hash").eq("id", 1).maybeSingle();
+  if (!hash || !state || hash !== state.token_hash) return json({ ok: false, error: "unauthorised" }, 401);
+  const since = new Date(Date.now() - 10 * 864e5).toISOString(), until = new Date(Date.now() + 3 * 864e5).toISOString();
+  const [{ data: rows }, { data: offers }] = await Promise.all([
+    sb.from("equipment_bookings").select("id,status,starts_at,ends_at,offer_code,total_cents,customer_name,rental_details").in("status", ["draft", "reserved", "returned"]).gte("ends_at", since).lte("starts_at", until).eq("rental_details->>source", "website-rental"),
+    sb.from("equipment_offers").select("code,name"),
+  ]);
+  const names = Object.fromEntries((offers || []).map((o: any) => [o.code, o.name]));
+  const results: unknown[] = [];
+  for (const g of groups((rows || []) as Row[])) {
+    const stage = dueStage(g);
+    if (!stage) continue;
+    results.push({ request_id: g.request_id, stage, ...(await sendStage(sb, g, stage, names)) });
+  }
+  return json({ ok: true, results });
+}
