@@ -27,3 +27,6 @@ verify_jwt = false
 
 [functions.equipment-rental]
 verify_jwt = false
+
+[functions.newsletter]
+verify_jwt = false

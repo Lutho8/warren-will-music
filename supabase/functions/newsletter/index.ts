@@ -1,0 +1,72 @@
+// WarrenWill newsletter (Brevo). Public: subscribe (double opt-in into list #17).
+// Admin (x-newsletter-admin-token, hash in newsletter_admin_state): state, setup_doi_template, update_campaign, send_test.
+// Deliberately NO action sends a campaign to a list: list sends happen in Brevo after Lutho's approval.
+import { createClient } from "jsr:@supabase/supabase-js@2";
+const CAMPAIGN_ID = 33, SENDER = { name: "Warren Will", email: "booking@warrenwilliam.de" };
+const TEST_ALLOWED = new Set(["booking@warrenwilliam.de"]);
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-newsletter-admin-token", "Access-Control-Allow-Methods": "POST, OPTIONS" };
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
+const clean = (v: unknown, n = 200) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+async function brevo(path: string, method = "GET", body?: unknown) {
+  const r = await fetch("https://api.brevo.com/v3" + path, { method, headers: { "api-key": Deno.env.get("BREVO_API_KEY") || "", accept: "application/json", "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text(); let d: any = null; try { d = t ? JSON.parse(t) : null; } catch { d = t; }
+  return { status: r.status, data: d };
+}
+const sha = async (s: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))).map((x) => x.toString(16).padStart(2, "0")).join("");
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  if (req.method !== "POST") return json({ ok: false }, 405);
+  let b: any; try { b = await req.json(); } catch { return json({ ok: false, error: "bad json" }, 400); }
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+
+  if (b.action === "subscribe") {
+    if (clean(b.website)) return json({ ok: true });
+    const email = clean(b.email, 160).toLowerCase(), name = clean(b.name, 120);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ok: false, error: "Bitte gültige E-Mail angeben." }, 400);
+    const { data: st } = await sb.from("newsletter_admin_state").select("doi_template_id,list_id").eq("id", 1).maybeSingle();
+    if (!st?.doi_template_id || !st?.list_id) return json({ ok: false, error: "not_configured" }, 503);
+    const r = await brevo("/contacts/doubleOptinConfirmation", "POST", { email, attributes: name ? { FIRSTNAME: name.split(/\s+/)[0] } : {}, includeListIds: [st.list_id], templateId: st.doi_template_id, redirectionUrl: "https://www.warrenwill.net/?newsletter=confirmed#newsletter" });
+    await sb.from("crm_audit").insert({ actor: "website", action: "newsletter_doi_requested", entity_id: email, details: { status: r.status } });
+    return r.status < 300 ? json({ ok: true }) : json({ ok: false, error: "provider" }, 502);
+  }
+
+  const token = req.headers.get("x-newsletter-admin-token") || "";
+  const { data: st } = await sb.from("newsletter_admin_state").select("*").eq("id", 1).maybeSingle();
+  if (!token || !st || (await sha(token)) !== st.token_hash) return json({ ok: false, error: "unauthorised" }, 401);
+
+  const LIST_ID = st.list_id;
+  if (b.action === "setup_list") {
+    if (LIST_ID) return json({ ok: true, id: LIST_ID, existing: true });
+    const f = await brevo("/contacts/folders?limit=10");
+    const folderId = f.data?.folders?.[0]?.id;
+    const r = await brevo("/contacts/lists", "POST", { name: "WarrenWill Inner Circle – Newsletter (Double Opt-in)", folderId });
+    if (r.status >= 300) return json({ ok: false, provider: r.data }, 502);
+    await sb.from("newsletter_admin_state").update({ list_id: r.data.id }).eq("id", 1);
+    return json({ ok: true, id: r.data.id });
+  }
+  if (b.action === "state") {
+    const [acct, list, camp, tpl, senders] = await Promise.all([brevo("/account"), LIST_ID ? brevo(`/contacts/lists/${LIST_ID}`) : Promise.resolve({ status: 0, data: null }), brevo(`/emailCampaigns/${CAMPAIGN_ID}`), brevo("/smtp/templates?limit=50"), brevo("/senders")]);
+    return json({ ok: true, account: acct.data?.email, plan: acct.data?.plan, list: { status: list.status, name: list.data?.name, subscribers: list.data?.uniqueSubscribers ?? list.data?.totalSubscribers }, campaign: { status: camp.status, name: camp.data?.name, subject: camp.data?.subject, state: camp.data?.status, recipients: camp.data?.recipients, sender: camp.data?.sender }, templates: (tpl.data?.templates || []).map((t: any) => ({ id: t.id, name: t.name, tag: t.tag, active: t.isActive })), senders: (senders.data?.senders || []).map((s: any) => ({ email: s.email, active: s.active })), doi_template_id: st.doi_template_id, list_id: LIST_ID });
+  }
+  if (b.action === "setup_doi_template") {
+    const r = await brevo("/smtp/templates", "POST", { templateName: "WarrenWill Inner Circle – Double Opt-in", tag: "optin", isActive: true, sender: SENDER, subject: clean(b.subject, 150), htmlContent: String(b.html || "") });
+    if (r.status >= 300) return json({ ok: false, provider: r.data }, 502);
+    await sb.from("newsletter_admin_state").update({ doi_template_id: r.data.id }).eq("id", 1);
+    return json({ ok: true, id: r.data.id });
+  }
+  if (b.action === "update_campaign") {
+    const body: any = { subject: clean(b.subject, 200), previewText: clean(b.previewText, 200), htmlContent: String(b.html || ""), sender: SENDER, replyTo: SENDER.email };
+    if (LIST_ID) body.recipients = { listIds: [LIST_ID] };
+    if (b.name) body.name = clean(b.name, 120);
+    const r = await brevo(`/emailCampaigns/${CAMPAIGN_ID}`, "PUT", body);
+    return r.status < 300 ? json({ ok: true }) : json({ ok: false, provider: r.data }, 502);
+  }
+  if (b.action === "send_test") {
+    const to = (Array.isArray(b.to) ? b.to : []).map((x: unknown) => clean(x, 160).toLowerCase()).filter((x: string) => TEST_ALLOWED.has(x));
+    if (!to.length) return json({ ok: false, error: "test recipients must be booking@warrenwilliam.de" }, 400);
+    const r = await brevo(`/emailCampaigns/${CAMPAIGN_ID}/sendTest`, "POST", { emailTo: to });
+    return r.status < 300 ? json({ ok: true, to }) : json({ ok: false, provider: r.data }, 502);
+  }
+  return json({ ok: false, error: "unknown action" }, 400);
+});
