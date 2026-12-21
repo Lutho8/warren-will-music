@@ -68,7 +68,7 @@ def page(d):
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "Service", "name": d["kw"], "serviceType": "DJ-Equipment-Verleih", "url": url,
          "provider": {"@id": BASE + "#equipment-hire"}, "areaServed": d["area"],
-         "offers": [{"@type": "Offer", "price": f"{SETUPS[c][2]}.00", "priceCurrency": "EUR", "itemOffered": {"@type": "Product", "name": SETUPS[c][0]}} for c in d["setups"]]},
+         "offers": [{"@type": "Offer", "price": f"{SETUPS[c][2]}.00", "priceCurrency": "EUR", "itemOffered": {"@type": "Service", "name": SETUPS[c][0]}} for c in d["setups"]]},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "WARREN WILL", "item": BASE},
             {"@type": "ListItem", "position": 2, "name": "DJ-Equipment mieten München", "item": BASE + MAINURL},
