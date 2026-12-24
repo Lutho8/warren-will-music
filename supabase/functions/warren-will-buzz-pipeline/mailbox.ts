@@ -1,5 +1,6 @@
 import { ImapFlow } from "npm:imapflow@2.12.1";
 import { simpleParser } from "npm:mailparser@3.14.5";
+import { Buffer } from "node:buffer";
 
 type MailRequest = {
   action: string;
@@ -11,6 +12,10 @@ type MailRequest = {
 
 function positiveInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 4294967295;
+}
+
+function leafParts(node: any): any[] {
+  return node.childNodes?.length ? node.childNodes.flatMap(leafParts) : [node];
 }
 
 export async function readMailbox(input: MailRequest) {
@@ -69,8 +74,37 @@ export async function readMailbox(input: MailRequest) {
     if (input.uid_validity !== uidValidity) {
       return { status: 409, error: "Folder identifiers changed. List the folder again." };
     }
-    const metadata = await client.fetchOne(input.uid!, { size: true }, { uid: true });
+    const metadata = await client.fetchOne(input.uid!, { size: true, envelope: true, bodyStructure: true }, { uid: true });
     if (!metadata) return { status: 404, error: "Message unavailable." };
+    // Parsing a large source exceeds the worker's memory: load only its text part.
+    if ((metadata.size ?? 0) > 2 * 1024 * 1024 && metadata.bodyStructure) {
+      const parts = leafParts(metadata.bodyStructure);
+      const isText = (part: any, type: string) => part.type === type && part.disposition !== "attachment";
+      const text = parts.find((part) => isText(part, "text/plain")) ?? parts.find((part) => isText(part, "text/html"));
+      let body = "";
+      let truncated = false;
+      if (text) {
+        const { content } = await client.download(String(input.uid), text.part ?? "1", { uid: true, maxBytes: 400000 });
+        const chunks: Uint8Array[] = [];
+        for await (const chunk of content) chunks.push(chunk);
+        body = Buffer.concat(chunks).toString("utf8");
+        if (text.type === "text/html") {
+          body = body.replace(/<(style|script)[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>|<\/p>|<\/div>/gi, "\n").replace(/<[^>]+>/g, "");
+        }
+        truncated = body.length > 24000 || (text.size ?? 0) > 400000;
+      }
+      const people = (list: any[] | undefined) => (list ?? []).map(({ name, address }) => name ? `"${name}" <${address}>` : address).join(", ");
+      return {
+        status: 200,
+        message: {
+          from: people(metadata.envelope?.from), to: people(metadata.envelope?.to),
+          subject: metadata.envelope?.subject, date: metadata.envelope?.date,
+          body: body.slice(0, 24000), truncated,
+          attachments: parts.filter((part) => part !== text && !/^text\/(plain|html)$/.test(part.type) || part.disposition === "attachment")
+            .map((part) => ({ filename: part.dispositionParameters?.filename ?? part.parameters?.name, contentType: part.type, size: part.size })),
+        },
+      };
+    }
     if ((metadata.size ?? 0) > 15 * 1024 * 1024) {
       return { status: 413, error: "Message exceeds the integration size limit. Open it in IONOS." };
     }

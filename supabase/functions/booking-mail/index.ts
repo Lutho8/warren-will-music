@@ -49,6 +49,16 @@ function matchConversation(parsed:any,known:any[],messages:any[]){
  const exact=known.filter(l=>l.email?.toLowerCase()===sender||messages.some(m=>m.opportunity_id===l.opportunity_id&&m.direction==='inbound'&&m.sender?.toLowerCase()===sender));
  return exact.length===1?{lead:exact[0],bounce:false}:null;
 }
+// Parsing a large source exceeds the worker's memory, which used to stall the sync on that message.
+const FULL_PARSE_LIMIT=5*1048576;
+const leafParts=(node:any):any[]=>node?.childNodes?.length?node.childNodes.flatMap(leafParts):node?[node]:[];
+async function largeMessageText(client:any,id:number,structure:any,htmlToText:any){
+ const parts=leafParts(structure),pick=(type:string)=>parts.find((p:any)=>p.type===type&&p.disposition!=='attachment'),part=pick('text/plain')||pick('text/html');
+ if(!part)return '';
+ const {content}=await client.download(String(id),part.part||'1',{uid:true,maxBytes:400000}),chunks:Uint8Array[]=[];for await(const chunk of content)chunks.push(chunk);
+ const text=Buffer.concat(chunks).toString('utf8');
+ return part.type==='text/html'?htmlToText(text,{wordwrap:false,limits:{maxDepth:100}}):text;
+}
 async function syncMailbox(sb:any,actor:string,b:any,password:string,known:any[],lib:any){
  const started=Date.now(),token=crypto.randomUUID(),lease=ok(await sb.rpc('booking_mail_lease',{token}));
  if(lease.busy)return {ok:true,busy:true,imported:0,message:'Inbox synchronization is already running. Refresh shortly.'};
@@ -70,11 +80,12 @@ async function syncMailbox(sb:any,actor:string,b:any,password:string,known:any[]
    if(Date.now()-started>40000&&b.action!=='link_message'){more=true;break;}
    const key=`INBOX:${validity}:${id}`;
    if(b.action!=='link_message'&&ok(await sb.from('booking_mail_processed').select('mailbox_key').eq('mailbox_key',key).maybeSingle())){lastUid=id;continue;}
-   const meta=await client.fetchOne(id,{uid:true,envelope:true,size:true,internalDate:true},{uid:true});
+   const meta=await client.fetchOne(id,{uid:true,envelope:true,size:true,internalDate:true,bodyStructure:true},{uid:true});
    if(!meta){if(b.action==='link_message')throw Error('Message moved or was removed. Review it in IONOS.');lastUid=Math.max(lastUid,id);continue;}
    const envelope=meta.envelope||{},sender=String(envelope.from?.[0]?.address||'').toLowerCase();
    let parsed:any={subject:envelope.subject,messageId:envelope.messageId,inReplyTo:envelope.inReplyTo,from:{value:[{address:sender}]},text:'Message exceeds CRM import size. Open the full message in IONOS.',attachments:[]};
-   if(meta.size<=20*1048576){const full=await client.fetchOne(id,{source:true},{uid:true});if(!full?.source)throw Error('Could not fetch a mailbox message.');parsed=await lib.simpleParser(full.source,{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true,keepDeliveryStatus:true});}
+   if(meta.size>FULL_PARSE_LIMIT){const text=await largeMessageText(client,id,meta.bodyStructure,lib.htmlToText);if(text.trim())parsed.text=text;}
+   else{const full=await client.fetchOne(id,{source:true},{uid:true});if(!full?.source)throw Error('Could not fetch a mailbox message.');parsed=await lib.simpleParser(full.source,{skipHtmlToText:false,skipTextToHtml:true,skipImageLinks:true,keepDeliveryStatus:true});}
    const mid=parsed.messageId||envelope.messageId;
    const isTest=sender===MAILBOX&&/\[WW CRM self-test [0-9a-f-]{36}\]/i.test(parsed.subject||'');
    let match=b.action==='link_message'?{lead:known.find(l=>l.opportunity_id===b.opportunity_id),bounce:false}:matchConversation(parsed,known,sent);
@@ -82,7 +93,7 @@ async function syncMailbox(sb:any,actor:string,b:any,password:string,known:any[]
    if(isTest)match=null;
    if(match){
     const attachmentIds:string[]=[],warnings:string[]=[],paths:string[]=[];let bytes=0;
-    if(meta.size>20*1048576)warnings.push('Message is larger than 20 MB. Open IONOS for its full text and attachments.');
+    if(meta.size>FULL_PARSE_LIMIT)warnings.push('Message is larger than 5 MB. Open IONOS for its attachments.');
     try{
      for(const a of parsed.attachments||[]){
       if(['message/rfc822','message/delivery-status','text/rfc822-headers'].includes(a.contentType)&&match.bounce)continue;
