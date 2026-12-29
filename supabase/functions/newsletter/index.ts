@@ -1,4 +1,4 @@
-// WarrenWill newsletter (Brevo). Public: subscribe (double opt-in into list #17).
+// WarrenWill newsletter (Brevo). Public: subscribe (double opt-in into the list saved in newsletter_admin_state).
 // Admin (x-newsletter-admin-token, hash in newsletter_admin_state): state, setup_doi_template, update_campaign, send_test.
 // Deliberately NO action sends a campaign to a list: list sends happen in Brevo after Lutho's approval.
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ ok: false, error: "Bitte gültige E-Mail angeben." }, 400);
     const { data: st } = await sb.from("newsletter_admin_state").select("doi_template_id,list_id").eq("id", 1).maybeSingle();
     if (!st?.doi_template_id || !st?.list_id) return json({ ok: false, error: "not_configured" }, 503);
-    const r = await brevo("/contacts/doubleOptinConfirmation", "POST", { email, attributes: name ? { FIRSTNAME: name.split(/\s+/)[0] } : {}, includeListIds: [st.list_id], templateId: st.doi_template_id, redirectionUrl: "https://www.warrenwill.net/?newsletter=confirmed#newsletter" });
+    const r = await brevo("/contacts/doubleOptinConfirmation", "POST", { email, attributes: name ? { FIRSTNAME: name.split(/\s+/)[0] } : {}, includeListIds: [st.list_id], templateId: st.doi_template_id, redirectionUrl: "https://www.warrenwill.net/?newsletter=confirmed#community" });
     await sb.from("crm_audit").insert({ actor: "website", action: "newsletter_doi_requested", entity_id: email, details: { status: r.status } });
     return r.status < 300 ? json({ ok: true }) : json({ ok: false, error: "provider" }, 502);
   }

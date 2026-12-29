@@ -758,13 +758,13 @@
     <div class="comm-card">
       <p class="eyebrow">Email List</p>
       <h3>GET THE MUSIC FIRST</h3>
-      <p>Every release lands in your inbox before it hits any platform. No spam — one email per release, one per month max.</p>
+      <p>Every release lands in your inbox before it hits any platform. No spam: one email a month at most.</p>
       <form class="form-col" id="nlForm" novalidate>
         <input type="text" id="nlWebsite" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"/>
         <input type="text" class="fi" id="nlName" placeholder="First name"/>
         <input type="email" class="fi" id="nlEmail" placeholder="you@example.com" required/>
         <button type="submit" class="btn btn-ghost" style="justify-content:center">Subscribe →</button>
-        <p class="form-note" style="margin-top:6px;opacity:.75;font-size:10px">Consent to emails (Art. 6(1)(a) GDPR) — unsubscribe anytime via <a href="mailto:booking@warrenwilliam.de" style="text-decoration:underline">booking@warrenwilliam.de</a>. <a href="datenschutz.html" style="text-decoration:underline">Privacy Policy</a>.</p>
+        <p class="form-note" style="margin-top:6px;opacity:.75;font-size:10px">By subscribing you agree to get emails from Warren Will about music, gigs and equipment rental. We send them through Brevo and measure opens and clicks. Unsubscribe anytime in any email or via <a href="mailto:booking@warrenwilliam.de" style="text-decoration:underline">booking@warrenwilliam.de</a>. <a href="datenschutz.html" style="text-decoration:underline">Privacy Policy</a>.</p>
       </form>
     </div>
   </div>
@@ -991,24 +991,32 @@ document.getElementById('bookForm').addEventListener('submit', async (e) => {
   }
 });
 
-/* ── NEWSLETTER → CRM inner-circle (mailto fallback) ── */
+/* ── NEWSLETTER → Brevo double opt-in (mailto fallback) ── */
+const NL_URL = 'https://tqwaepvdsvyyfgtlurkm.supabase.co/functions/v1/newsletter';
+const nlNote = t => `<p role="status" style="font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--gold);letter-spacing:.04em;padding:12px 0">${t}</p>`;
 document.getElementById('nlForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const form = e.target;
   const name = document.getElementById('nlName').value.trim();
-  const mail = document.getElementById('nlEmail').value.trim();
-  if(!mail || !mail.includes('@')){ document.getElementById('nlEmail').style.borderColor = '#a83228'; return; }
-  const btn = e.target.querySelector('button[type=submit]');
-  btn.disabled = true; btn.textContent = 'Joining…';
+  const field = document.getElementById('nlEmail');
+  const mail = field.value.trim();
+  if(!mail || !field.checkValidity()){ field.style.borderColor = '#a83228'; field.focus(); return; }
+  const btn = form.querySelector('button[type=submit]');
+  btn.disabled = true; btn.textContent = 'Sending…';
   try{
-    await sendToCRM({ kind:'inner-circle', name, email: mail, website: document.getElementById('nlWebsite').value.trim(), source:'v4-dark' });
-    e.target.innerHTML = '<p style="font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.14em;padding:12px 0">✓ You are in — welcome to the Inner Circle. The next release lands in your inbox first.</p>';
+    const r = await fetch(NL_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ action:'subscribe', name, email: mail, website: document.getElementById('nlWebsite').value.trim() }), signal:AbortSignal.timeout(20000) });
+    const result = await r.json();
+    if(!r.ok || result.ok !== true) throw new Error('Sign-up could not be confirmed');
+    form.innerHTML = nlNote('Almost there. Open the email we just sent you and tap the confirm button. Nothing there? Check your spam folder.');
   }catch(_){
     const subject = encodeURIComponent('Inner Circle — signup');
-    const body = encodeURIComponent(`Add me to the Warren Will inner circle:\n\nName: ${name || '—'}\nEmail: ${mail}\n\n(Release-first emails, guestlist priority, WW merch drops.)`);
-    window.location.href = `mailto:booking@warrenwilliam.de?subject=${subject}&body=${body}`;
-    e.target.innerHTML = '<p style="font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.14em;padding:12px 0">✓ Your email draft has opened — hit send. Welcome in.</p>';
+    const body = encodeURIComponent(`Add me to the Warren Will Inner Circle:\n\nName: ${name || '—'}\nEmail: ${mail}`);
+    form.innerHTML = nlNote(`That didn't work. <a href="mailto:booking@warrenwilliam.de?subject=${subject}&body=${body}" style="text-decoration:underline">Sign up by email instead</a>.`);
   }
 });
+if(new URLSearchParams(location.search).get('newsletter') === 'confirmed'){
+  document.getElementById('nlForm').innerHTML = nlNote('✓ You are in. Welcome to the Inner Circle.');
+}
 
 
 
