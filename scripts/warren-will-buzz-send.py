@@ -2,6 +2,7 @@
 """Use the installed Warren Will CRM helper for scoped IONOS sends."""
 
 import argparse
+import base64
 import json
 from pathlib import Path
 import runpy
@@ -17,9 +18,12 @@ def main():
         actions.add_parser(action).add_argument("id")
     send = actions.add_parser("mail_send")
     send.add_argument("payload", type=Path, help="JSON file with the reviewed email")
+    internal = actions.add_parser("mail_send_internal", help="Email PDFs to booking@ only")
+    internal.add_argument("payload", type=Path, help="JSON file with id, subject and body")
+    internal.add_argument("pdf", type=Path, nargs="*")
     args = parser.parse_args()
 
-    if args.action == "mail_send":
+    if args.action in ("mail_send", "mail_send_internal"):
         try:
             payload = json.loads(args.payload.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -28,6 +32,11 @@ def main():
             parser.error("The email payload must be a JSON object.")
     else:
         payload = {"id": args.id} if hasattr(args, "id") else {}
+    if args.action == "mail_send_internal":
+        payload["files"] = [
+            {"filename": path.name, "content": base64.b64encode(path.read_bytes()).decode()}
+            for path in args.pdf
+        ]
     payload["action"] = args.action
 
     request = runpy.run_path(str(args.helper))["request"]

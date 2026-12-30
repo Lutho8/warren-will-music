@@ -158,7 +158,7 @@ Deno.serve(async(req:Request)=>{
   const b=await req.json();
   let identity;
   if(req.headers.has('x-warren-pipeline-key')){
-   if(!['verify','test_send','test_check','send','reconcile_send'].includes(b.action)){
+   if(!['verify','test_send','test_check','send','send_internal','reconcile_send'].includes(b.action)){
     return reply({ok:false,error:'Action outside the booking send scope.'},403);
    }
    const key=req.headers.get('x-warren-pipeline-key')||'';
@@ -211,6 +211,20 @@ Deno.serve(async(req:Request)=>{
   }
   if(b.action==='verify'){
    const client=imap(ImapFlow,password),transport=smtp(nodemailer,password);try{await transport.verify();await client.connect();await client.mailboxOpen('INBOX',{readOnly:true});return reply({ok:true,smtp_verified:true,imap_verified:true,mailbox:MAILBOX});}catch{return reply({ok:false,error:'IONOS sign-in or connection failed. Verify the mailbox password and IMAP/SMTP access.'},409);}finally{transport.close();await client.logout().catch(()=>{});}
+  }
+  // Internal mail to Warren: the recipient is always this mailbox and cannot be chosen by the caller.
+  if(b.action==='send_internal'){
+   if(!uid(b.id)||typeof b.subject!=='string'||!b.subject.trim()||b.subject.length>250||/[\r\n]/.test(b.subject)||typeof b.body!=='string'||!b.body.trim()||b.body.length>6000||!Array.isArray(b.files)||b.files.length>5)throw Error('Check the subject, text and files.');
+   const attachments=b.files.map((f:any)=>{const content=Buffer.from(String(f?.content||''),'base64');if(!/^[\w.-]{1,120}\.pdf$/.test(String(f?.filename))||content.subarray(0,5).toString()!=='%PDF-')throw Error('Only PDF files can be attached.');return {filename:f.filename,content,contentType:'application/pdf'};});
+   const messageId=`<ww-internal-${b.id}@warrenwilliam.de>`,client=imap(ImapFlow,password),transport=smtp(nodemailer,password);
+   try{
+    await client.connect();const folder=(await client.list()).find((x:any)=>x.specialUse==='\\Sent');if(!folder)throw Error('Sent folder unavailable. Nothing was sent.');
+    for(const path of [folder.path,'INBOX']){await client.mailboxOpen(path,{readOnly:true});if((await client.search({header:{'Message-ID':messageId}},{uid:true}))?.length)return reply({ok:true,existing:true});}
+    const message=await nodemailer.createTransport({streamTransport:true,buffer:true,newline:'windows'}).sendMail({from:`Warren Will Booking <${MAILBOX}>`,to:MAILBOX,subject:b.subject,text:b.body,attachments,messageId,disableFileAccess:true,disableUrlAccess:true});
+    const sent=await transport.sendMail({envelope:{from:MAILBOX,to:[MAILBOX]},raw:message.message});if(!sent.accepted?.length)throw Error('The mail server did not accept the email.');
+    let saved=false;try{await client.append(folder.path,message.message,['\\Seen']);saved=true;}catch{}
+    return reply({ok:true,smtp_accepted:true,sent_copy_saved:saved});
+   }finally{transport.close();await client.logout().catch(()=>{});}
   }
   if(b.action==='reconcile_send'){
    if(!uid(b.id))throw Error('Choose an email to check.');
