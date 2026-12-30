@@ -970,7 +970,7 @@ document.getElementById('bookForm').addEventListener('submit', async (e) => {
   btn.disabled = true; btn.textContent = 'Sending…';
   let saved = false;
   try{
-    const result = await sendToCRM({kind:'booking', name:g('bkName'), email:g('bkMail'), event_type:g('bkType'), event_date:g('bkDate'), city_venue:g('bkCity'), message:g('bkMsg'), website:g('bkWebsite'), source:'warrenwill.net'});
+    const result = await sendToCRM({kind:'booking', name:g('bkName'), email:g('bkMail'), event_type:g('bkType'), event_date:g('bkDate'), city_venue:g('bkCity'), message:g('bkMsg'), website:g('bkWebsite'), source:'warrenwill.net', campaign:new URLSearchParams(location.search).get('utm_campaign') || ''});
     saved = result.saved === true || (result.kind === 'booking' && !result.dropped);
     if(result.notification?.status !== 'accepted'){
       document.getElementById('bookFeedbackText').textContent = saved

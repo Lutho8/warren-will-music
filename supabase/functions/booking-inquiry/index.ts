@@ -76,9 +76,10 @@ Deno.serve(async (req: Request) => {
   }
 
   // 2) Always log the inbound interaction.
+  const campaign = clean(b.campaign, 60).replace(/[^\w-]/g, "");
   const summary = kind === "inner-circle"
     ? `Inner Circle signup via website. Name: ${name}.`
-    : `Booking inquiry via website — ${clean(b.event_type, 60) || "type n/a"} · ${
+    : `Booking inquiry via website${campaign ? ` [campaign: ${campaign}]` : ""} — ${clean(b.event_type, 60) || "type n/a"} · ${
       clean(b.city_venue, 120) || "city n/a"
     } · ${clean(b.event_date, 60) || "date tbc"}. Message: ${clean(b.message, 4000) || "—"}`;
   const { data: interaction, error: interactionError } = await sb.from("interactions").insert({

@@ -5,7 +5,7 @@ import vm from 'node:vm';
 
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const source=html.slice(html.indexOf('const CRM_URL'),html.indexOf('/* ── NEWSLETTER'));
-function runtime(response){
+function runtime(response,search=''){
   const elements={}; let submit;
   for(const id of ['bookForm','bookFeedback','bookFeedbackText','bookEmailFallback','bookOk','bkName','bkMail','bkType','bkDate','bkCity','bkMsg','bkWebsite']){
     elements[id]={value:'',style:{},hidden:true,focus(){this.focused=true;}};
@@ -14,7 +14,7 @@ function runtime(response){
   elements.bkMail.value='booker@example.com'; elements.bkType.value='Club night'; elements.bkMsg.value='A & B\nA second line';
   const button={disabled:false,textContent:'Send Booking Inquiry →'};
   Object.assign(elements.bookForm,{reportValidity:()=>true,querySelector:()=>button,addEventListener:(_,handler)=>submit=handler});
-  vm.runInNewContext(source,{document:{getElementById:id=>elements[id]},fetch:response,AbortSignal,encodeURIComponent,Error});
+  vm.runInNewContext(source,{document:{getElementById:id=>elements[id]},fetch:response,AbortSignal,encodeURIComponent,Error,URLSearchParams,location:{search}});
   return {elements,button,submit:()=>submit({target:elements.bookForm,preventDefault(){}})};
 }
 
@@ -47,4 +47,10 @@ test('Legacy CRM-only success is labelled saved, with no claim of email delivery
   assert.ok(r.elements.bookFeedbackText.textContent.includes('saved'));
   assert.equal(r.button.disabled,true);
   assert.notEqual(r.elements.bookOk.style.display,'block');
+});
+test('A visit from the newsletter passes its campaign with the inquiry; other visits pass none',async()=>{
+  for(const [search,expected] of [['?utm_source=newsletter&utm_campaign=inner-circle-01','inner-circle-01'],['','']]){
+    let sent;const r=runtime(async(_,o)=>{sent=JSON.parse(o.body);return Response.json({ok:true,saved:true,notification:{status:'accepted'}});},search);
+    await r.submit(); assert.equal(sent.campaign,expected);
+  }
 });

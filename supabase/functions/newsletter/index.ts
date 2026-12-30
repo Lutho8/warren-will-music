@@ -67,6 +67,11 @@ Deno.serve(async (req) => {
     const all = [...seen.values()], ok = all.filter((x) => !x.emailBlacklisted && x.email);
     return json({ ok: true, lists: (l.data?.lists || []).map((x: any) => ({ id: x.id, name: x.name, subscribers: x.uniqueSubscribers ?? x.totalSubscribers, blocked: x.totalBlacklisted })), attributes: (at.data?.attributes || []).map((x: any) => x.name), unique: all.length, mailable: ok.length, with_first_name: ok.filter((x) => x.attributes?.FIRSTNAME).length, with_vorname: ok.filter((x) => x.attributes?.VORNAME).length });
   }
+  if (b.action === "report") {
+    // Totals only, no contact details.
+    const [g, l] = await Promise.all([brevo(`/emailCampaigns/${CAMPAIGN_ID}?statistics=globalStats`), brevo(`/emailCampaigns/${CAMPAIGN_ID}?statistics=linksStats`)]);
+    return json({ ok: g.status < 300 && l.status < 300, status: g.data?.status, sent_at: g.data?.sentDate, global: g.data?.statistics?.globalStats, links: l.data?.statistics?.linksStats });
+  }
   if (b.action === "update_campaign") {
     const body: any = { subject: clean(b.subject, 200), previewText: clean(b.previewText, 200), htmlContent: String(b.html || ""), sender: SENDER, replyTo: SENDER.email };
     const lists = (Array.isArray(b.listIds) ? b.listIds : []).filter((x: unknown) => Number.isInteger(x));
