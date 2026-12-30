@@ -13,7 +13,7 @@ const sendActions = new Map([
   ["mail_test_send", "test_send"],
   ["mail_test_check", "test_check"],
   ["mail_send", "send"],
-  ["mail_send_internal", "send_internal"],
+  ["mail_send_contact", "send_contact"],
   ["mail_reconcile_send", "reconcile_send"],
 ]);
 
@@ -41,8 +41,8 @@ Deno.serve(async (request: Request) => {
     const raw = await request.text();
     if (raw.length > 4_000_000) return reply(413, { error: "Request too large." });
     body = JSON.parse(raw);
-    // Only internal mail carries files; every other action keeps the small limit.
-    if (raw.length > 16_384 && body?.action !== "mail_send_internal") {
+    // Only contact mail carries files; every other action keeps the small limit.
+    if (raw.length > 16_384 && body?.action !== "mail_send_contact") {
       return reply(413, { error: "Request too large." });
     }
   } catch {

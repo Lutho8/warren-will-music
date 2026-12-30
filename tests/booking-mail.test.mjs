@@ -15,8 +15,8 @@ function mailbox(options={}){
  const records=[...(options.records||[])],state=[{mailbox:'booking@warrenwilliam.de',last_uid:0,uid_validity:'9',job_token_hash:options.jobToken?createHash('sha256').update(options.jobToken).digest('hex'):null}],processed=[],unmatched=[],checks=[],media=[{id:FILE,kind:'file',status:'ready',filename:'press-kit.pdf',storage_path:'test/press-kit.pdf',mime_type:'application/pdf',size_bytes:12,...options.file}],wire=[],uploads=[],opens=[],calls=[];
  let handler,listCalls=0;
  function query(table){let operation='select',values,filters=[],one=false;
-  const q={select(){return q;},eq(k,v){filters.push(r=>r[k]===v);return q;},order(){return q;},limit(){return q;},maybeSingle(){one=true;return q;},single(){one=true;return q;},insert(p){operation='insert';values=p;return q;},upsert(p){operation='upsert';values=p;return q;},delete(){operation='delete';return q;},update(p){operation='update';values=p;return q;},then(resolve,reject){try{
-   const rows=({booking_media:media,booking_mail_messages:records,booking_mail_sync_state:state,booking_mail_processed:processed,booking_mail_unmatched:unmatched,booking_mail_checks:checks,crm_user_roles:[{user_id:ACTOR,role:'artist',active:true}]})[table]||[],matched=rows.filter(r=>filters.every(f=>f(r)));let data,error=null;
+  const q={select(){return q;},eq(k,v){filters.push(r=>r[k]===v);return q;},ilike(k,v){filters.push(r=>String(r[k]).toLowerCase()===v.replace(/\\(.)/g,'$1').toLowerCase());return q;},order(){return q;},limit(){return q;},maybeSingle(){one=true;return q;},single(){one=true;return q;},insert(p){operation='insert';values=p;return q;},upsert(p){operation='upsert';values=p;return q;},delete(){operation='delete';return q;},update(p){operation='update';values=p;return q;},then(resolve,reject){try{
+   const rows=({booking_media:media,booking_mail_messages:records,booking_mail_sync_state:state,booking_mail_processed:processed,booking_mail_unmatched:unmatched,booking_mail_checks:checks,contacts:options.contacts||[],crm_user_roles:[{user_id:ACTOR,role:'artist',active:true}]})[table]||[],matched=rows.filter(r=>filters.every(f=>f(r)));let data,error=null;
    if(operation==='insert'){if(rows.some(r=>r.id===values.id))error={code:'23505'};else {rows.push({...values});data=values;}}
    else if(operation==='upsert'){const key=values.mailbox_key?'mailbox_key':'id';const old=rows.find(r=>r[key]===values[key]);if(old)Object.assign(old,values);else rows.push({...values});data=values;}
    else if(operation==='delete'){for(const row of matched)rows.splice(rows.indexOf(row),1);data=matched;}
@@ -37,7 +37,7 @@ function mailbox(options={}){
   async list(){return [{specialUse:'\\Sent',path:'Sent'}];}
   async append(folder,content,flags){calls.push({append:{folder,content,flags}});}
   async logout(){}
-  async search(){return options.incoming?.map((_,i)=>i+1)||[];}
+  async search(q){if(options.contactMail&&q?.header)return [];return options.incoming?.map((_,i)=>i+1)||[];}
   async fetchOne(id,fields){const item=options.incoming[id-1];return fields.source?{source:item.raw||Buffer.from('From: unrelated@example.test\r\nTo: booking@warrenwilliam.de\r\nSubject: Unknown\r\n\r\nPrivate message')}:item.meta;}
  }
  const fixtures={simpleParser,htmlToText,ImapFlow:FakeImap,nodemailer:{createTransport:config=>{
@@ -150,4 +150,16 @@ test('Warren club-photo layout adds an escaped HTML part while keeping the revie
  assert.match(parsed.html,/gig-club-front\.jpg/);assert.match(parsed.html,/href="https:\/\/youtu\.be\/Dud1rcGPxf4"/);assert.match(parsed.html,/Hallo &lt;Team&gt; &amp; Co/);assert.doesNotMatch(parsed.html,/<Team>/);
  const plain=mailbox();await plain.request({...plain.send,attachment_ids:[]});assert.equal((await simpleParser(plain.wire[0].raw)).html,false);
  const bad=mailbox();const refused=await bad.request({...bad.send,attachment_ids:[],layout:'warren_club_photo'});assert.equal(refused.body.ok,false);assert.equal(bad.wire.length,0);
+});
+
+test('Contact mail reaches only exact mailbox correspondents and respects opt-outs and shared leads',async()=>{
+ const known='anna@example.test',incoming=[{meta:{envelope:{from:[{address:known}],to:[{address:'booking@warrenwilliam.de'}]}}}];
+ const mail=to=>({action:'send_contact',id:randomUUID(),to,subject:'Hello',body:'Hello there',files:[]});
+ const m=mailbox({contactMail:true,incoming});
+ assert.equal((await m.request(mail(known))).body.ok,true);assert.equal(JSON.stringify(m.wire[0].envelope.to),JSON.stringify([known]));
+ for(const bad of ['anna@example.tes','stranger@example.test','a@example.test,b@example.test',m.lead.email])assert.equal((await m.request(mail(bad))).body.ok,false);
+ assert.equal(m.wire.length,1);
+ for(const contact of [{email:known,opt_out_at:'2026-01-01'},{email:known,opportunities:[{pipeline_stage:'Not interested'}]}]){
+  const blocked=mailbox({contactMail:true,incoming,contacts:[contact]});assert.equal((await blocked.request(mail(known))).body.ok,false);assert.equal(blocked.wire.length,0);
+ }
 });
