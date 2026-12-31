@@ -23,7 +23,7 @@
   <meta property="og:type" content="website"/>
   <meta property="og:title" content="Warren Will – DJ & Producer Munich"/>
   <meta property="og:description" content="Groovy, bass-driven Tech House from Munich. Club nights, festivals & events. Book now."/>
-  <meta property="og:image" content="https://www.warrenwill.net/assets/hero-poster.jpg"/>
+  <meta property="og:image" content="https://www.warrenwill.net/assets/og.jpg"/>
   <meta property="og:url" content="https://www.warrenwill.net/"/>
   <meta property="og:video" content="https://www.warrenwill.net/assets/hero-1080.mp4"/>
 
@@ -34,7 +34,7 @@
   <meta name="twitter:card" content="summary_large_image"/>
   <meta name="twitter:title" content="Warren Will – DJ & Producer Munich"/>
   <meta name="twitter:description" content="Groovy Tech House from Munich. Bookings: booking@warrenwilliam.de"/>
-  <meta name="twitter:image" content="https://www.warrenwill.net/assets/hero-poster.jpg"/>
+  <meta name="twitter:image" content="https://www.warrenwill.net/assets/og.jpg"/>
 
 
 
@@ -48,7 +48,7 @@
     "description":"Munich-based DJ and producer — groovy, bass-driven Tech House, from Munich clubs to mountain dancefloors.",
     "genre":["Tech House","House","Afro House"],
     "url":"https://www.warrenwill.net/",
-    "image":"https://www.warrenwill.net/assets/hero-poster.jpg",
+    "image":"https://www.warrenwill.net/assets/photos/portrait.jpg",
     "email":"booking@warrenwilliam.de",
     "telephone":"+49 151 11625271",
     "foundingLocation":{"@type":"Place","name":"Munich, Germany"},
@@ -98,10 +98,10 @@
       font-family:var(--bebas);font-size:16px;color:#050505;letter-spacing:.05em}
     .logo .name{font-family:var(--bebas);font-size:20px;letter-spacing:.18em}
     .nav-links{display:flex;align-items:center;gap:26px;list-style:none}
-    .nav-links a{font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);transition:color .25s}
+    .nav-links a{font-size:14px;color:var(--text);transition:color .25s}
     .nav-links a:hover,.nav-links a.on{color:var(--gold)}
     .nav-book{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--gold);padding:8px 14px;
-      font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#050505;background:var(--gold);transition:background .25s,color .25s}
+      font-size:14px;font-weight:600;color:#050505;background:var(--gold);transition:background .25s,color .25s}
     .nav-book:hover{background:#dbbe85;border-color:#dbbe85;color:#000}
     #hbg{display:none;background:none;border:none;cursor:pointer;padding:6px}
     #hbg span{display:block;width:22px;height:2px;background:var(--text);margin:5px 0;transition:.3s}
@@ -122,12 +122,18 @@
     .hero-media::after{content:'';position:absolute;inset:0;z-index:2;
       background:linear-gradient(90deg,rgba(5,5,5,.78) 0%,rgba(5,5,5,.12) 46%,rgba(5,5,5,.04) 72%),
                  linear-gradient(180deg,rgba(5,5,5,.2) 0%,rgba(5,5,5,0) 55%,rgba(5,5,5,.64) 100%)}
-    .hero-menu{position:absolute;z-index:3;left:clamp(20px,6vw,92px);top:50%;transform:translateY(-50%);
-      display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left}
-    .hero-menu a.hm{font-family:var(--bebas);font-weight:400;font-size:clamp(28px,3.8vw,46px);line-height:1.08;letter-spacing:.16em;
-      text-transform:uppercase;color:rgba(242,239,233,.92);text-shadow:0 2px 20px rgba(0,0,0,.65);transition:color .25s,letter-spacing .25s,transform .25s}
-    .hero-menu a.hm:hover,.hero-menu a.hm.on{color:var(--gold);letter-spacing:.24em;transform:translateX(8px)}
-    .hero-menu .hero-book{margin-top:26px}
+    .hero-copy{position:absolute;z-index:3;left:clamp(20px,6vw,92px);right:20px;bottom:clamp(40px,9vh,96px)}
+    .hero-kicker{font-family:var(--mono);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+    .hero-copy h1{font-family:var(--bebas);font-weight:400;font-size:clamp(92px,17vw,236px);line-height:.82;letter-spacing:.005em;margin:14px 0 18px;text-shadow:0 4px 40px rgba(0,0,0,.45)}
+    .hero-line{font-size:clamp(17px,1.7vw,22px);line-height:1.45;max-width:30em;text-shadow:0 2px 16px rgba(0,0,0,.8)}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+    .hero-actions .btn{font-size:13px;letter-spacing:.08em;padding:18px 26px;justify-content:center}
+    .hero-actions .btn-ghost{background:rgba(5,5,5,.45);border-color:rgba(242,239,233,.6)}
+    .hero-next{display:inline-block;margin-top:22px;font-size:15px;line-height:1.5;border-left:3px solid var(--gold);padding-left:12px;text-shadow:0 2px 12px #000}
+    .hero-next[hidden]{display:none}.hero-next b{color:var(--gold);font-weight:600}
+    .hero-menu{display:none}
+    @media(max-width:900px){.hero-menu{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:18px}.hero-menu a.hm{font-size:15px;line-height:44px;text-shadow:0 2px 12px #000}}
+    @media(max-width:600px){.hero-actions .btn{flex:1 1 100%}}
     .scroll-cue{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;
       align-items:center;gap:8px;font-family:var(--mono);font-size:8px;letter-spacing:.34em;text-transform:uppercase;color:rgba(255,255,255,.5)}
     .scroll-cue i{width:1px;height:32px;background:linear-gradient(180deg,var(--gold),transparent);animation:cue 2.2s ease-in-out infinite}
@@ -188,6 +194,10 @@
     .sound-feature:hover .sound-art img,.sound-feature:focus-visible .sound-art img{transform:scale(1.045);filter:saturate(1.12)}
     .sound-feature:hover .sound-play,.sound-feature:focus-visible .sound-play{background:var(--gold);color:#050505}
     .sound-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+    .sound-new .sound-art img{object-position:50% 14%}
+    .sound-new{aspect-ratio:4/3}
+    .sound-mini:last-child:nth-child(odd){grid-column:1/-1}
+    .sound-mini:last-child:nth-child(odd) .sound-mini-art{aspect-ratio:16/5}
     .sound-mini{display:block;border:1px solid var(--line);background:#0a0a0a;transition:border-color .25s,transform .25s}
     .sound-mini-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden}
     .sound-mini-art img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .5s}
@@ -218,7 +228,7 @@
       .sound-desc{display:none}.sound-mini-grid{gap:8px}
       .sound-mini-copy{padding:10px}.sound-mini .sound-title{font-size:12px}
       .sound-panel-foot{align-items:flex-end}.sound-panel-foot p{max-width:175px}
-      .promoter-proof{grid-template-columns:1fr;padding:20px}.promoter-proof .btn-gold{text-align:center}
+      .promoter-proof{grid-template-columns:1fr;padding:20px}.promoter-proof .btn-gold{justify-content:center}
     }
 
 
@@ -255,6 +265,49 @@
     .gig-all:hover{text-decoration:underline}
 
 
+
+
+    .g-link{margin-left:auto;font-size:14px;font-weight:600;color:#050505;background:var(--gold);padding:11px 16px;white-space:nowrap}
+    .g-link:hover{background:#dbbe85}
+    .gig-row:first-child .g-d{font-size:64px;line-height:.9}.gig-row:first-child .g-m{font-size:14px}
+    .gig-row:first-child h4{font-family:var(--bebas);font-weight:400;font-size:clamp(28px,3.4vw,44px);line-height:1}
+    .g-info p{font-size:13px;letter-spacing:.04em}
+    @media(max-width:600px){.gig-row{flex-wrap:wrap}.g-info{flex:1 1 0;min-width:0}.g-link{margin:0;flex:1 1 100%;text-align:center}}
+    .played{margin:0 0 36px;border-top:1px solid var(--line);padding-top:34px}
+    .played h3{font-family:var(--bebas);font-weight:400;font-size:clamp(32px,4vw,48px);line-height:1;margin-bottom:18px}
+    .played ul{list-style:none;columns:2;column-gap:48px}
+    .played li{break-inside:avoid;display:grid;grid-template-columns:8.2em 1fr;gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line)}
+    .played b{font-family:var(--bebas);font-weight:400;font-size:25px;line-height:1;color:var(--gold)}
+    .played span{font-size:16px;line-height:1.45}
+    @media(max-width:900px){.played ul{columns:1}}
+    @media(max-width:600px){.played li{grid-template-columns:1fr;gap:4px}}
+
+
+    /* ── PHOTOS ── */
+    .ph-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(150px,19vw,270px);gap:10px}
+    .ph-grid figure{position:relative;overflow:hidden;background:var(--panel)}
+    .ph-grid .tall{grid-row:span 2}
+    .ph-grid img{width:100%;height:100%;object-fit:cover;object-position:50% 32%}
+    .ph-grid figcaption{position:absolute;left:0;bottom:0;padding:26px 14px 11px;right:0;font-size:14px;background:linear-gradient(transparent,rgba(5,5,5,.8))}
+    .ph-more{margin-top:20px;font-size:16px}.ph-more a{color:var(--gold);text-decoration:underline;text-underline-offset:.2em}
+    @media(max-width:700px){.ph-grid{grid-template-columns:1fr 1fr;grid-auto-rows:44vw;gap:8px}}
+
+
+    /* ── EQUIPMENT HIRE ── */
+    #hire{background:var(--gold);color:#050505;max-width:none}
+    .hire-grid{max-width:1344px;margin:0 auto;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
+    .hire-img img{width:100%;height:100%;max-height:600px;aspect-ratio:1;object-fit:cover}
+    .hire-txt p{font-size:18px;line-height:1.55;font-weight:400;margin:16px 0 20px;max-width:32em}
+    .hire-txt ul{list-style:none;border-top:2px solid #050505;margin-bottom:26px}
+    .hire-txt li a{display:grid;grid-template-columns:6.6em 1fr auto;gap:14px;align-items:baseline;padding:15px 0;border-bottom:2px solid #050505}
+    .hire-txt li a:hover{background:rgba(5,5,5,.07)}
+    .hire-txt li b{font-family:var(--bebas);font-weight:400;font-size:27px;line-height:1}
+    .hire-txt li span{font-size:16px;font-weight:400}.hire-txt li em{font-style:normal;font-weight:600;font-size:17px;white-space:nowrap}
+    .hire-txt .btn-gold{background:#050505;color:var(--gold);border-color:#050505;font-size:14px;letter-spacing:.04em;padding:18px 28px}
+    .hire-txt .btn-gold:hover{background:#26221a}
+    .hire-txt .hire-note{font-size:15px;margin:16px 0 0}
+    @media(max-width:900px){.hire-grid{grid-template-columns:1fr}.hire-img img{aspect-ratio:4/3}}
+    @media(max-width:600px){.hire-txt li a{grid-template-columns:1fr auto;gap:3px 12px}.hire-txt li span{grid-row:2;grid-column:1/-1}.hire-txt .btn-gold{width:100%;justify-content:center}}
 
 
     /* ── SOCIAL BAND ── */
@@ -340,10 +393,10 @@
 
 
     /* ── ABOUT ────────────────────────────── */
-    .about-grid{display:grid;grid-template-columns:280px 1fr;gap:44px;align-items:center}
+    .about-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(28px,5vw,64px);align-items:center}
     @media(max-width:800px){.about-grid{grid-template-columns:1fr}}
-    .about-img{border:1px solid var(--line);aspect-ratio:1;object-fit:cover;filter:grayscale(20%)}
-    .about-txt p{color:var(--muted);font-size:15px;line-height:1.8;margin-bottom:14px;max-width:560px}
+    .about-img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 20%}
+    .about-txt p{color:#d7d3cb;font-size:17px;line-height:1.8;margin-bottom:14px;max-width:560px}
     .about-txt p b{color:var(--text);font-weight:500}
     .stats{display:flex;gap:36px;margin-top:22px;flex-wrap:wrap}
     .stat .n{font-family:var(--bebas);font-size:42px;color:var(--gold)}
@@ -365,7 +418,7 @@
     footer{border-top:1px solid var(--line);padding:34px 28px;display:flex;align-items:center;justify-content:space-between;
       gap:18px;flex-wrap:wrap;max-width:1400px;margin:0 auto}
     .f-copy{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
-    .f-links{display:flex;gap:18px}
+    .f-links{display:flex;flex-wrap:wrap;gap:6px 20px}
     .f-links a{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase}
     .f-links a:hover{color:var(--gold)}
 
@@ -404,8 +457,6 @@
     }
     @media(max-width:700px){
       section{padding:64px 20px}
-      .hero-menu{gap:4px;left:20px}
-      .hero-menu .hero-book{width:100%;justify-content:center}
       .scroll-cue{display:none}
       .sec-head{flex-wrap:wrap;gap:10px;margin-bottom:34px}
       .fi{font-size:16px} /* stops iOS focus-zoom */
@@ -416,12 +467,23 @@
       .stat .n{font-size:34px}
       .comm-card{padding:26px 20px}
       .about-grid{gap:28px}
-      .about-img{max-width:220px;margin:0 auto}
       #waFloat{bottom:calc(88px + env(safe-area-inset-bottom))}
       footer{justify-content:center;text-align:center;padding:30px 20px calc(30px + env(safe-area-inset-bottom))}
     }
 
 
+
+
+    /* ── READABILITY: no functional text under 12px ── */
+    .sound-brand span,.sound-meta,.sound-badge,.sound-mini .sound-badge,.sound-desc,.sound-panel-foot p,.sound-channel,.promoter-proof strong,
+    .music-kicker,.vc-note,.vc-label,.tour-book p,.gig-all,.g-tag,.eyebrow,.deposit,.dz-label,.dz-sub,.sec-note,.stat .l,.form-note,.f-copy,.f-links a,.btn,#mCta{font-size:12px;letter-spacing:.06em}
+    .f-copy,.f-links a,.form-note,.vc-note,.sound-meta,.sound-panel-foot p,.dz-sub{text-transform:none}
+    #nlForm .form-note{font-size:12px!important}
+    .f-links a{display:inline-block;padding:9px 0}
+    .comm-card p,.book-pitch p{font-size:16px;color:#c9c5bd}
+    .up-next .feat-label{font-size:15px;color:var(--muted)}
+    #publicShowStatus{font-size:14px;color:var(--muted);margin-top:12px}
+    .fi::placeholder{color:#8f8a81}
 
 
     .reveal{opacity:0;transform:translateY(26px)}
@@ -441,10 +503,11 @@
   <a href="#hero" class="logo" aria-label="Warren Will — home">
     <span class="mark">WW</span><span class="name">WARREN&nbsp;WILL</span>
   </a>
-  <a class="nav-book" href="mailto:booking@warrenwilliam.de">
-    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-    <span class="nb-text">booking@warrenwilliam.de</span><span aria-hidden="true">BOOK</span>
-  </a>
+  <ul class="nav-links">
+    <li><a href="#tour">Tour</a></li><li><a href="#music">Music</a></li><li><a href="#photos">Photos</a></li>
+    <li><a href="#hire">Equipment hire</a></li><li><a href="epk.html">Press kit</a></li><li><a lang="de" href="tech-house-dj-muenchen.html">Deutsch</a></li>
+  </ul>
+  <a class="nav-book" href="#booking">Book Warren</a>
 </nav>
 
 
@@ -457,19 +520,19 @@
       <source src="assets/hero-1080.mp4" type="video/mp4"/>
     </video>
   </div>
-  <h1 class="sr-only">Warren Will — DJ &amp; Producer, Munich · groovy, bass-driven Tech House</h1>
-  <nav class="hero-menu" aria-label="Section menu">
-    <a class="hm" href="#tour">Tour</a>
-    <a class="hm" href="#music">Music</a>
-    <a class="hm" href="#booking">Booking</a>
-    <a class="hm" lang="de" href="tech-house-dj-muenchen.html">Booking auf Deutsch</a>
-    <a class="hm" href="dj-equipment-mieten-muenchen.html">Equipment Hire</a>
-    <a class="hm" href="#community">Community</a>
-    <a class="hm" href="#contact">Contact</a>
-    <a href="#booking" class="btn btn-gold pulse hero-book">Book Warren
-      <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none"/></svg>
-    </a>
-  </nav>
+  <div class="hero-copy">
+    <p class="hero-kicker">Tech House · Munich</p>
+    <h1>WARREN<br>WILL</h1>
+    <p class="hero-line">Groovy, bass-driven sets for clubs, open-airs and private events.</p>
+    <div class="hero-actions">
+      <a class="btn btn-gold" href="https://soundcloud.com/warrenwillmusic/bahnwaerter-thiel-unterschlupf" target="_blank" rel="noopener">▶ Play the new set</a>
+      <a class="btn btn-ghost" href="#booking">Book Warren</a>
+    </div>
+    <a class="hero-next" id="heroNext" href="#tour" hidden></a>
+    <nav class="hero-menu" aria-label="Section menu">
+      <a class="hm" href="#tour">Tour</a><a class="hm" href="#music">Music</a><a class="hm" href="#photos">Photos</a><a class="hm" href="#hire">Equipment hire</a><a class="hm" href="epk.html">Press kit</a><a class="hm" lang="de" href="tech-house-dj-muenchen.html">Deutsch</a>
+    </nav>
+  </div>
   <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><i></i></div>
 </header>
 
@@ -505,6 +568,18 @@
       <noscript>Please contact booking for upcoming dates.</noscript>
       <a class="gig-all" href="mailto:booking@warrenwilliam.de?subject=Booking%20Inquiry%20—%20Warren%20Will">+ your date here →</a>
     </div>
+  </div>
+  <div class="played">
+    <h3>Played in 2026</h3>
+    <ul>
+      <li><b>Munich</b><span>Pacha · Moro Mou · Bahnwärter Thiel · Obvs at Herzog · YE at Jidai</span></li>
+      <li><b>Frankfurt</b><span>Gateway Gardens Club · Pracht</span></li>
+      <li><b>Dortmund</b><span>Treppchen</span></li>
+      <li><b>Augsburg</b><span>TRUE by Jolias at Gaswerk</span></li>
+      <li><b>Fulda</b><span>Kaffeerösterei</span></li>
+      <li><b>Straubing</b><span>Weihnachtsmarkt</span></li>
+      <li><b>Hohenems, AT</b><span>CoolTourSzene</span></li>
+    </ul>
   </div>
   <div class="tour-book">
     <p>Want Warren at your club, festival or event?</p>
@@ -554,13 +629,13 @@
       </div>
 
 
-      <a class="sound-card sound-feature" href="https://soundcloud.com/warrenwillmusic/signature-sound-mix" target="_blank" rel="noopener" aria-label="Listen to Signature Sound Mix on SoundCloud">
-        <span class="sound-art"><img src="assets/youtube-tour.jpg" width="1280" height="720" alt="Warren Will mixing live in a packed club"></span>
+      <a class="sound-card sound-feature sound-new" href="https://soundcloud.com/warrenwillmusic/bahnwaerter-thiel-unterschlupf" target="_blank" rel="noopener" aria-label="Listen to the new Bahnwärter Thiel debut set on SoundCloud">
+        <span class="sound-art"><img src="assets/photos/bahnwaerter-thiel.jpg" width="1000" height="1333" alt="Warren Will at the decks in pink light at Bahnwärter Thiel, Munich"></span>
         <span class="sound-shade" aria-hidden="true"></span>
         <span class="sound-copy">
-          <span class="sound-badge">Featured mix · signature sound</span>
-          <span class="sound-title">Signature Sound Mix</span>
-          <span class="sound-desc">Tech House and Future House — the Warren Will essentials</span>
+          <span class="sound-badge">New set · 1 hour</span>
+          <span class="sound-title">Bahnwärter Thiel, debut set</span>
+          <span class="sound-desc">Recorded at Unterschlupf, Munich</span>
         </span>
         <span class="sound-play" aria-hidden="true">▶</span>
       </a>
@@ -570,6 +645,10 @@
         <a class="sound-card sound-mini" href="https://soundcloud.com/warrenwillmusic/she-wants-to-move-warren-will-vip" target="_blank" rel="noopener" aria-label="Listen to She Wants To Move Warren Will VIP on SoundCloud">
           <span class="sound-mini-art"><img src="assets/sound-vip.jpg" width="1280" height="720" loading="lazy" alt="Warren Will performing behind the decks"></span>
           <span class="sound-mini-copy"><span class="sound-badge">Free download · VIP edit</span><span class="sound-title">She Wants To Move</span></span>
+        </a>
+        <a class="sound-card sound-mini" href="https://soundcloud.com/warrenwillmusic/signature-sound-mix" target="_blank" rel="noopener" aria-label="Listen to Signature Sound Mix on SoundCloud">
+          <span class="sound-mini-art"><img src="assets/youtube-tour.jpg" width="1280" height="720" loading="lazy" alt="Warren Will mixing live in a packed club"></span>
+          <span class="sound-mini-copy"><span class="sound-badge">Tech House · Future House</span><span class="sound-title">Signature Sound Mix</span></span>
         </a>
         <a class="sound-card sound-mini" href="https://soundcloud.com/warrenwillmusic/afro-house-graf-rumford" target="_blank" rel="noopener" aria-label="Listen to Afro House Graf Rumford on SoundCloud">
           <span class="sound-mini-art"><img src="assets/sound-afro.jpg" width="1280" height="720" loading="lazy" alt="Open-air dancefloor during a Warren Will set"></span>
@@ -626,11 +705,44 @@
 
   <aside class="promoter-proof" aria-label="Information for event promoters">
     <div><strong>For event promoters</strong><p>Shortlist with confidence: full-length sets, crowd response and club-ready mixes in one quick view.</p></div>
-    <a class="btn-gold" href="#booking">Check availability →</a>
+    <a class="btn btn-gold" href="#booking">Check availability</a>
   </aside>
 
 
-  <p class="sound-note">All artwork is hosted on this website for fast, reliable loading. YouTube and SoundCloud open only after you select a card. Privacy details: <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
+</section>
+
+
+<!-- ═══════════════ PHOTOS ═══════════════ -->
+<section id="photos" aria-labelledby="photos-h">
+  <div class="sec-head"><h2 id="photos-h">BEHIND THE DECKS</h2></div>
+  <div class="ph-grid">
+    <figure class="tall"><img src="assets/photos/obvs-window-close.jpg" width="1100" height="1647" loading="lazy" alt="Warren Will in headphones and sunglasses, playing from an open window"><figcaption>Obvs, Munich · 2024</figcaption></figure>
+    <figure class=""><img src="assets/photos/club-red.jpg" width="1100" height="1423" loading="lazy" alt="Warren Will at the decks in a red-lit club"></figure>
+    <figure class="tall"><img src="assets/photos/decks-sepia.jpg" width="1000" height="1498" loading="lazy" alt="Warren Will at the decks with one hand raised"></figure>
+    <figure class=""><img src="assets/photos/obvs-herzog.jpg" width="1400" height="789" loading="lazy" alt="Warren Will at the decks under the Obvs sign, guests behind him"><figcaption>Obvs at Herzog, Munich</figcaption></figure>
+    <figure class=""><img src="assets/photos/warren-00.jpg" width="900" height="1348" loading="lazy" alt="Warren Will from behind in a shirt reading Warren 00, facing the window"><figcaption>Obvs, Munich · 2024</figcaption></figure>
+    <figure class=""><img src="assets/photos/bahnwaerter-thiel.jpg" width="1000" height="1333" loading="lazy" alt="Warren Will at the decks in pink light"><figcaption>Bahnwärter Thiel, Munich · 2026</figcaption></figure>
+  </div>
+  <p class="ph-more">Need photos for a lineup or an article? <a href="epk.html">Open the press kit →</a></p>
+</section>
+
+
+<!-- ═══════════════ EQUIPMENT HIRE ═══════════════ -->
+<section id="hire" aria-labelledby="hire-h">
+  <div class="hire-grid">
+    <a class="hire-img" href="dj-equipment-mieten-muenchen.html"><img src="assets/rental/club-setup-fx.jpg" loading="lazy" alt="DJ booth with Pioneer CDJ-3000 players, DJM-V10 and RMX-1000"></a>
+    <div class="hire-txt">
+      <h2 id="hire-h">HIRE WARREN’S SETUP</h2>
+      <p>Club-standard Pioneer gear in Munich, picked and tested by a working DJ. Collect it, or have it delivered and set up.</p>
+      <ul>
+        <li><a href="dj-equipment-mieten-muenchen.html#setups"><b>Compact</b><span>XDJ-RX2 and headphones</span><em>€70 / day</em></a></li>
+        <li><a href="dj-equipment-mieten-muenchen.html#setups"><b>Club</b><span>2× CDJ-3000 and DJM-V10</span><em>€215 / day</em></a></li>
+        <li><a href="dj-equipment-mieten-muenchen.html#setups"><b>Full event</b><span>Club setup and 2× Bose L1 Pro8</span><em>€395 / day</em></a></li>
+      </ul>
+      <a class="btn btn-gold" href="dj-equipment-mieten-muenchen.html#setups">Check dates and reserve</a>
+      <p class="hire-note">Reserving is free. You get an offer within 48 hours. The booking page is in German.</p>
+    </div>
+  </div>
 </section>
 
 
@@ -779,7 +891,7 @@
     <h2 id="about-h">THE ARTIST</h2>
   </div>
   <div class="about-grid">
-    <img class="about-img" src="assets/artist-portrait.jpg" alt="Warren Will — DJ, Munich"/>
+    <img class="about-img" src="assets/photos/portrait-close.jpg" width="1300" height="974" loading="lazy" alt="Portrait of Warren Will in a patterned jacket"/>
     <div class="about-txt">
       <p><b>Warren Will</b> is a Munich DJ and producer playing groovy, bass-driven Tech House — from basement clubs to open-air mountain floors across the DACH region.</p>
       <p>Dad of two, relentless digger, and the man behind the <b>Vol mix series</b> — including the <b>Signature Sound Mix</b>. Every set is built for one thing: a full floor.</p>
@@ -813,7 +925,6 @@
     <a href="https://www.warrenwill.net/epk.html">Press Kit</a>
     <a href="impressum.html">Impressum</a>
     <a href="datenschutz.html">Datenschutz</a>
-    <a href="admin.html">Admin</a>
   </nav>
 </footer>
 
@@ -834,7 +945,6 @@
 
 
 
-<script charset="utf-8" src="https://widgetv3.bandsintown.com/main.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
@@ -869,12 +979,12 @@ window.addEventListener('scroll', () => nav.classList.toggle('solid', window.scr
 /* Active link highlighting (hero menu + any .nav-links)
    Contact lives inside #booking now (rail zone) — Booking lights up for the whole
    merged block, so the two menu items never fight over one scroll range. */
-const SECS = ['music','tour','booking','community'];
+const SECS = ['tour','music','photos','hire'];
 window.addEventListener('scroll', () => {
   const y = window.scrollY + 140;
   SECS.forEach(id => {
     const el = document.getElementById(id); if(!el) return;
-    const a = document.querySelector(`.nav-links a[href="#${id}"], .hero-menu a.hm[href="#${id}"]`);
+    const a = document.querySelector(`.nav-links a[href="#${id}"]`);
     if(a) a.classList.toggle('on', y >= el.offsetTop && y < el.offsetTop + el.offsetHeight);
   });
 }, { passive:true });
@@ -1052,17 +1162,15 @@ window.addEventListener('scroll', updateMCta, { passive:true });
 if(typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined'
    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
   gsap.registerPlugin(ScrollTrigger);
-  gsap.from('.hero-menu > *', { y:34, opacity:0, duration:1, stagger:.12, ease:'power3.out', delay:.25 });
+  gsap.from('.hero-copy > *', { y:26, duration:.8, stagger:.06, ease:'power3.out' });
   document.querySelectorAll('section .sec-head, .pkg, .track-row, .comm-card, .about-grid, .bit-wrap, .book-split').forEach(el => {
     el.classList.add('reveal');
     gsap.to(el, { opacity:1, y:0, duration:.8, ease:'power2.out',
       scrollTrigger:{ trigger:el, start:'top 88%' } });
   });
-  gsap.from('.stats .n', { textContent:0, duration:1.4, snap:{ textContent:1 }, ease:'power2.out',
-    scrollTrigger:{ trigger:'.stats', start:'top 85%' } });
 }
 </script>
 
-<script src="public-gigs.js?v=20260911"></script>
+<script src="public-gigs.js?v=20261231"></script>
 </body>
 </html>
