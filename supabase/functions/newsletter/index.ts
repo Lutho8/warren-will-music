@@ -3,7 +3,8 @@
 // Deliberately NO action sends a campaign to a list: list sends happen in Brevo after Lutho's approval.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 const CAMPAIGN_ID = 33, SENDER = { name: "Warren Will", email: "booking@warrenwilliam.de" };
-const TEST_ALLOWED = new Set(["booking@warrenwilliam.de"]);
+// Extra owner-approved test inboxes live in the NEWSLETTER_TEST_TO secret (comma separated), not in the source.
+const TEST_ALLOWED = new Set(["booking@warrenwilliam.de", ...(Deno.env.get("NEWSLETTER_TEST_TO") || "").toLowerCase().split(",").map((x) => x.trim()).filter(Boolean)]);
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-newsletter-admin-token", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 const clean = (v: unknown, n = 200) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -82,7 +83,7 @@ Deno.serve(async (req) => {
   }
   if (b.action === "send_test") {
     const to = (Array.isArray(b.to) ? b.to : []).map((x: unknown) => clean(x, 160).toLowerCase()).filter((x: string) => TEST_ALLOWED.has(x));
-    if (!to.length) return json({ ok: false, error: "test recipients must be booking@warrenwilliam.de" }, 400);
+    if (!to.length) return json({ ok: false, error: "test recipient is not approved" }, 400);
     const r = await brevo(`/emailCampaigns/${CAMPAIGN_ID}/sendTest`, "POST", { emailTo: to });
     return r.status < 300 ? json({ ok: true, to }) : json({ ok: false, provider: r.data }, 502);
   }
