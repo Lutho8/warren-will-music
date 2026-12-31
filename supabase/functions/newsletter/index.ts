@@ -1,6 +1,7 @@
 // WarrenWill newsletter (Brevo). Public: subscribe (double opt-in into the list saved in newsletter_admin_state).
 // Admin (x-newsletter-admin-token, hash in newsletter_admin_state): state, lists, setup_doi_template, update_campaign, send_test.
-// Deliberately NO action sends a campaign to a list: list sends happen in Brevo after Lutho's approval.
+// schedule_campaign is the only list send: one per owner approval. It needs the approved draft's fingerprint, subject, lists
+// to match exactly, and only works on a draft. cancel_campaign suspends a scheduled send.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 const CAMPAIGN_ID = 33, SENDER = { name: "Warren Will", email: "booking@warrenwilliam.de" };
 // Extra owner-approved test inboxes live in the NEWSLETTER_TEST_TO secret (comma separated), not in the source.
@@ -76,7 +77,24 @@ Deno.serve(async (req) => {
   if (b.action === "history") {
     // Totals of earlier sent campaigns (benchmark), plus a fingerprint of the saved draft for the pre-send check.
     const [h, c] = await Promise.all([brevo("/emailCampaigns?status=sent&statistics=globalStats&limit=50&excludeHtmlContent=true"), brevo(`/emailCampaigns/${CAMPAIGN_ID}`)]);
-    return json({ ok: h.status < 300 && c.status < 300, sent: (h.data?.campaigns || []).map((x: any) => ({ name: x.name, sent_at: x.sentDate, stats: x.statistics?.globalStats })), draft: { status: c.data?.status, subject: c.data?.subject, preview: c.data?.previewText, reply_to: c.data?.replyTo, lists: c.data?.recipients?.lists, html_sha256: await sha(String(c.data?.htmlContent || "")), html_length: String(c.data?.htmlContent || "").length, html: b.html === true ? c.data?.htmlContent : undefined } });
+    return json({ ok: h.status < 300 && c.status < 300, sent: (h.data?.campaigns || []).map((x: any) => ({ name: x.name, sent_at: x.sentDate, stats: x.statistics?.globalStats })), draft: { status: c.data?.status, scheduled_at: c.data?.scheduledAt, subject: c.data?.subject, preview: c.data?.previewText, reply_to: c.data?.replyTo, lists: c.data?.recipients?.lists, html_sha256: await sha(String(c.data?.htmlContent || "")), html_length: String(c.data?.htmlContent || "").length, html: b.html === true ? c.data?.htmlContent : undefined } });
+  }
+  if (b.action === "schedule_campaign") {
+    const c = await brevo(`/emailCampaigns/${CAMPAIGN_ID}`), at = Date.parse(clean(b.at, 40));
+    if (c.status >= 300) return json({ ok: false, error: "campaign unreadable" }, 502);
+    const want = JSON.stringify((Array.isArray(b.listIds) ? b.listIds : []).slice().sort()), have = JSON.stringify((c.data?.recipients?.lists || []).slice().sort());
+    if (c.data?.status !== "draft") return json({ ok: false, error: "not a draft", status: c.data?.status }, 409);
+    if ((await sha(String(c.data?.htmlContent || ""))) !== b.html_sha256 || c.data?.subject !== b.subject || want !== have) return json({ ok: false, error: "draft differs from the approved version" }, 409);
+    if (!(at > Date.now() + 5 * 60_000 && at < Date.now() + 7 * 86_400_000)) return json({ ok: false, error: "time must be 5 minutes to 7 days ahead" }, 400);
+    const r = await brevo(`/emailCampaigns/${CAMPAIGN_ID}`, "PUT", { scheduledAt: new Date(at).toISOString() });
+    await sb.from("crm_audit").insert({ actor: "newsletter_admin", action: "newsletter_scheduled", entity_id: String(CAMPAIGN_ID), details: { status: r.status, at: new Date(at).toISOString() } });
+    const n = await brevo(`/emailCampaigns/${CAMPAIGN_ID}`);
+    return json({ ok: r.status < 300, provider: r.data, status: n.data?.status, scheduled_at: n.data?.scheduledAt }, r.status < 300 ? 200 : 502);
+  }
+  if (b.action === "cancel_campaign") {
+    const r = await brevo(`/emailCampaigns/${CAMPAIGN_ID}/status`, "PUT", { status: "suspended" });
+    const n = await brevo(`/emailCampaigns/${CAMPAIGN_ID}`);
+    return json({ ok: r.status < 300, provider: r.data, status: n.data?.status });
   }
   if (b.action === "update_campaign") {
     const body: any = { subject: clean(b.subject, 200), previewText: clean(b.previewText, 200), htmlContent: String(b.html || ""), sender: SENDER, replyTo: SENDER.email };
