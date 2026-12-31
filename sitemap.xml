@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.warrenwill.net/</loc>
-    <lastmod>2026-08-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
@@ -18,4 +18,5 @@
   <url><loc>https://www.warrenwill.net/dj-equipment-mieten-ingolstadt.html</loc><lastmod>2026-12-20</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.warrenwill.net/dj-anlage-mieten-hochzeit-muenchen.html</loc><lastmod>2026-12-20</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.warrenwill.net/cdj-3000-mieten-muenchen.html</loc><lastmod>2026-12-20</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.warrenwill.net/de</loc><lastmod>2026-12-31</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
 </urlset>

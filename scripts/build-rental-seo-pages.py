@@ -88,14 +88,14 @@ def page(d):
   {STYLE.replace("</style>", EXTRA + "</style>")}
 </head>
 <body class="lp">
-  <header class="top"><div class="wrap"><a href="index.html" class="logo" aria-label="WARREN WILL Startseite"><span class="mark">WW</span><span class="word">WARREN WILL</span></a><a class="back" href="{MAINURL}">Alle Mietgeräte <span aria-hidden="true">↗</span></a></div></header>
+  <header class="top"><div class="wrap"><a href="/de" class="logo" aria-label="WARREN WILL Startseite"><span class="mark">WW</span><span class="word">WARREN WILL</span></a><a class="back" href="{MAINURL}">Alle Mietgeräte <span aria-hidden="true">↗</span></a></div></header>
   <main>
     <section class="hero"><div class="wrap"><p class="mono crumb"><a href="{MAINURL}">DJ-Equipment mieten München</a> · {html.escape(d["kw"])}</p><h1>{d["h1"]}</h1><p class="lead2">{d["lead"]}</p><ul class="facts">{"".join(f"<li>{f}</li>" for f in d["facts"])}</ul><div class="cta"><a class="btn gold" href="{MAINURL}?setup={d["setups"][0]}#anfrage">Live-Preis &amp; Verfügbarkeit →</a><a class="btn ghost" href="{MAINURL}#equipment">Alle Geräte &amp; Preise</a></div></div></section>
     <section><div class="wrap"><div class="head"><div><p class="mono">Empfohlene Setups</p><h2>PASSEND FÜR {html.escape(d["city"].upper())}</h2></div><p>Alle Preise pro Tag bzw. bis zu 24 Stunden, zzgl. Kaution nach Warenwert. Kein gesonderter Ausweis der Mehrwertsteuer.</p></div><div class="bundles">{"".join(card(c) for c in d["setups"])}</div></div></section>
     <section><div class="wrap"><div class="head"><div><p class="mono">So läuft's</p><h2>IN DREI SCHRITTEN</h2></div></div><div class="steps"><article class="step"><span class="stage">01</span><h3>AUSWÄHLEN</h3><ol><li>Setup und Mietzeit wählen.</li><li>Live-Preis und Verfügbarkeit sofort sehen.</li></ol></article><article class="step"><span class="stage">02</span><h3>RESERVIEREN</h3><ol><li>Unverbindlich vormerken.</li><li>Angebot mit Kaution und Logistik innerhalb von 48 h.</li></ol></article><article class="step"><span class="stage">03</span><h3>ABHOLEN</h3><ol><li>Übergabe mit Protokoll in München.</li><li>Oder Lieferung und Aufbau nach Angebot.</li></ol></article></div></div></section>
     <section><div class="wrap"><p class="mono">Weitere Regionen &amp; Anlässe</p><p class="others">{others} <a href="{MAINURL}">DJ-Equipment mieten München</a></p></div></section>
   </main>
-  <footer><div class="wrap foot"><p>© 2026 WARREN WILL · Equipment Hire · München</p><nav aria-label="Footer"><a href="index.html">DJ &amp; Producer</a><a href="{MAINURL}">Equipment</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#cookies">Cookies</a></nav></div></footer>
+  <footer><div class="wrap foot"><p>© 2026 WARREN WILL · Equipment Hire · München</p><nav aria-label="Footer"><a href="/de">DJ &amp; Producer</a><a href="{MAINURL}">Equipment</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#cookies">Cookies</a></nav></div></footer>
   <script src="/assets/js/stats.js?v=1" defer></script>
 </body>
 </html>

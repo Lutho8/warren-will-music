@@ -2,7 +2,7 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 const ORIGINS = new Set(["https://www.warrenwill.net", "https://warrenwill.net"]);
 const EVENTS = new Set(["view", "visit", "play_set", "open_soundcloud", "book_click", "inquiry_sent", "newsletter_signup", "whatsapp", "rental_add", "rental_reserve"]);
-const PAGES = new Set(["index", "epk", "tech-house-dj-muenchen", "dj-equipment-mieten-muenchen", "dj-equipment-mieten-augsburg", "dj-equipment-mieten-ingolstadt", "dj-equipment-mieten-rosenheim", "cdj-3000-mieten-muenchen", "dj-anlage-mieten-hochzeit-muenchen", "impressum", "datenschutz"]);
+const PAGES = new Set(["index", "de", "epk", "tech-house-dj-muenchen", "dj-equipment-mieten-muenchen", "dj-equipment-mieten-augsburg", "dj-equipment-mieten-ingolstadt", "dj-equipment-mieten-rosenheim", "cdj-3000-mieten-muenchen", "dj-anlage-mieten-hochzeit-muenchen", "impressum", "datenschutz"]);
 const word = (v: unknown, n = 40) => (typeof v === "string" ? v.toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, n) : "");
 Deno.serve(async (req) => {
   const origin = req.headers.get("origin") || "";

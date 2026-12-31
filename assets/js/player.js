@@ -11,7 +11,7 @@
     var s=document.createElement('style');s.textContent=css;document.head.appendChild(s);
     bar=document.createElement('section');bar.id='wwPlayer';bar.hidden=true;bar.setAttribute('aria-label',de?'Musikplayer':'Music player');
     bar.innerHTML='<div class="wp-in"><div class="wp-top"><span class="wp-t"></span><a class="wp-b"></a><button type="button">✕</button></div><div class="wp-f"></div></div>';
-    var b=bar.querySelector('.wp-b');b.textContent=de?'Warren buchen':'Book Warren';b.href=document.getElementById('booking')?'#booking':'/index.html#booking';
+    var b=bar.querySelector('.wp-b');b.textContent=de?'Warren buchen':'Book Warren';b.href=document.getElementById('booking')?'#booking':(de?'/de#booking':'/#booking');
     var x=bar.querySelector('button');x.setAttribute('aria-label',de?'Player schließen':'Close player');x.addEventListener('click',close);
     document.body.appendChild(bar);
   }
