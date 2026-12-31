@@ -73,6 +73,11 @@ Deno.serve(async (req) => {
     const [g, l] = await Promise.all([brevo(`/emailCampaigns/${CAMPAIGN_ID}?statistics=globalStats`), brevo(`/emailCampaigns/${CAMPAIGN_ID}?statistics=linksStats`)]);
     return json({ ok: g.status < 300 && l.status < 300, status: g.data?.status, sent_at: g.data?.sentDate, global: g.data?.statistics?.globalStats, links: l.data?.statistics?.linksStats });
   }
+  if (b.action === "history") {
+    // Totals of earlier sent campaigns (benchmark), plus a fingerprint of the saved draft for the pre-send check.
+    const [h, c] = await Promise.all([brevo("/emailCampaigns?status=sent&statistics=globalStats&limit=50&excludeHtmlContent=true"), brevo(`/emailCampaigns/${CAMPAIGN_ID}`)]);
+    return json({ ok: h.status < 300 && c.status < 300, sent: (h.data?.campaigns || []).map((x: any) => ({ name: x.name, sent_at: x.sentDate, stats: x.statistics?.globalStats })), draft: { status: c.data?.status, subject: c.data?.subject, preview: c.data?.previewText, reply_to: c.data?.replyTo, lists: c.data?.recipients?.lists, html_sha256: await sha(String(c.data?.htmlContent || "")), html_length: String(c.data?.htmlContent || "").length, html: b.html === true ? c.data?.htmlContent : undefined } });
+  }
   if (b.action === "update_campaign") {
     const body: any = { subject: clean(b.subject, 200), previewText: clean(b.previewText, 200), htmlContent: String(b.html || ""), sender: SENDER, replyTo: SENDER.email };
     const lists = (Array.isArray(b.listIds) ? b.listIds : []).filter((x: unknown) => Number.isInteger(x));
