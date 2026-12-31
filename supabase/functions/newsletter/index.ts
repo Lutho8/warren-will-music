@@ -84,6 +84,14 @@ Deno.serve(async (req) => {
   if (b.action === "send_test") {
     const to = (Array.isArray(b.to) ? b.to : []).map((x: unknown) => clean(x, 160).toLowerCase()).filter((x: string) => TEST_ALLOWED.has(x));
     if (!to.length) return json({ ok: false, error: "test recipient is not approved" }, 400);
+    if (b.direct === true) {
+      // For approved inboxes that are not Brevo contacts: the saved campaign as one ordinary email.
+      const c = await brevo(`/emailCampaigns/${CAMPAIGN_ID}`);
+      if (c.status >= 300 || !c.data?.htmlContent) return json({ ok: false, error: "campaign unreadable" }, 502);
+      const html = String(c.data.htmlContent).replace(/{%\s*if contact\.VORNAME\s*%}[\s\S]*?{%\s*endif\s*%}/g, clean(b.name, 60) ? " " + clean(b.name, 60).replace(/[<>&"{}]/g, "") : "").replace(/{{\s*unsubscribe\s*}}/g, "mailto:" + SENDER.email);
+      const d = await brevo("/smtp/email", "POST", { sender: SENDER, replyTo: { email: SENDER.email }, to: to.map((email: string) => ({ email })), subject: "[Test] " + c.data.subject, htmlContent: html });
+      return d.status < 300 ? json({ ok: true, to, id: d.data?.messageId }) : json({ ok: false, provider: d.data }, 502);
+    }
     const r = await brevo(`/emailCampaigns/${CAMPAIGN_ID}/sendTest`, "POST", { emailTo: to });
     return r.status < 300 ? json({ ok: true, to }) : json({ ok: false, provider: r.data }, 502);
   }
