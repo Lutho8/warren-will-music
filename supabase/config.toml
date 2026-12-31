@@ -30,3 +30,7 @@ verify_jwt = false
 
 [functions.newsletter]
 verify_jwt = false
+
+# Cookie-free page statistics. Public by design; validates origin and allowlisted events.
+[functions.site-stats]
+verify_jwt = false

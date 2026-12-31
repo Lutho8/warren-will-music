@@ -251,9 +251,7 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/assets/fonts/fonts.css"/>
   <style>
     :root{--bg:#070707;--panel:#101010;--panel2:#151515;--line:#242424;--gold:#c8a96e;--gold2:#e2c78f;--gold-dim:rgba(200,169,110,.3);--text:#f4f1eb;--muted:#a19c93;--ok:#5fd08a;--no:#ef8a6f;--bebas:'Bebas Neue',sans-serif;--grot:'Space Grotesk',sans-serif;--mono:'Space Mono',monospace;--r:14px}
     *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;scroll-padding-top:80px}body{background:var(--bg);color:var(--text);font:400 16px/1.55 var(--grot);overflow-x:hidden;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}img{display:block;max-width:100%}::selection{background:var(--gold);color:#000}
@@ -380,7 +378,7 @@
               <p class="err" id="err2"></p><button type="button" class="btn gold next" data-next="2">Weiter →</button></div></div>
             <div class="step" data-step="3"><header><h3>3 · Deine Kontaktdaten</h3><span class="sum"></span><button type="button" data-edit="3">Ändern</button></header><div class="in">
               <div class="grid2"><label class="fl">Name / Firma *<input class="fi" id="rtName" type="text" autocomplete="name" required/></label><label class="fl">E-Mail *<input class="fi" id="rtEmail" type="email" autocomplete="email" required/></label><label class="fl">Telefon / WhatsApp<input class="fi" id="rtPhone" type="tel" autocomplete="tel"/></label><label class="fl">Nachricht (optional)<input class="fi" id="rtMessage" type="text" placeholder="z. B. Zeitfenster, Fragen"/></label></div>
-              <label class="consent"><input type="checkbox" id="rtConsent" required/><span>Ich stimme der Verarbeitung meiner Angaben zur Bearbeitung der Reservierung zu (Art. 6 Abs. 1 lit. b DSGVO). <a href="datenschutz.html">Datenschutz</a> *</span></label>
+              <label class="consent"><input type="checkbox" id="rtConsent" required/><span>Ich stimme der Verarbeitung meiner Angaben zur Bearbeitung der Reservierung zu (Art. 6 Abs. 1 lit. b DSGVO). <a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#cookies">Cookies</a> *</span></label>
               <p class="err" id="err3"></p><button class="btn gold next" type="submit" id="rentalSubmit">Unverbindlich reservieren →</button>
               <p class="meta" style="text-align:center">Kostenlos &amp; unverbindlich. Du zahlst erst nach Angebot und Mietvertrag.</p></div></div>
           </form>
@@ -427,7 +425,7 @@
   </main>
 
   <div class="cartbar" id="cartBar" aria-live="polite"><span id="cartText"></span><a class="btn gold" href="#buchen">Weiter zur Reservierung →</a></div>
-  <footer><div class="wrap foot"><p>© 2026 WARREN WILL · DJ-Equipment-Verleih München · <a href="mailto:booking@warrenwilliam.de">booking@warrenwilliam.de</a> · <a href="https://wa.me/4915111625271" target="_blank" rel="noopener">+49 151 11625271</a></p><nav aria-label="Footer"><a href="index.html">DJ &amp; Producer</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div></footer>
+  <footer><div class="wrap foot"><p>© 2026 WARREN WILL · DJ-Equipment-Verleih München · <a href="mailto:booking@warrenwilliam.de">booking@warrenwilliam.de</a> · <a href="https://wa.me/4915111625271" target="_blank" rel="noopener">+49 151 11625271</a></p><nav aria-label="Footer"><a href="index.html">DJ &amp; Producer</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#cookies">Cookies</a></nav></div></footer>
 
   <script>
     const CRM_URL='https://tqwaepvdsvyyfgtlurkm.supabase.co/functions/v1/booking-inquiry';
@@ -439,7 +437,7 @@
     const $=id=>document.getElementById(id), val=id=>$(id).value.trim();
     const euro=c=>(c/100).toLocaleString('de-DE',{maximumFractionDigits:2})+' €';
     const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const track=(e,p)=>{try{window.gtag&&gtag('event',e,p||{})}catch(_){}};
+    const track=(e,p)=>{try{window.wwStat&&wwStat(e==='generate_lead'?'rental_reserve':'rental_add',p&&p.item_id)}catch(_){}};
     const cart=new Set();
     $('items').innerHTML=ITEMS.map(([c,cat,img])=>`<article class="item" data-code="${c}"><div class="pic">${img.includes('/')?`<img src="${img}" alt="${esc(OFFERS[c][0])}" loading="lazy"/>`:ICON[img]}</div><div class="body"><span class="cat">${cat}</span><h3>${esc(OFFERS[c][0])}</h3><div class="row"><b>${OFFERS[c][1]} € <small>/ Tag</small></b><button type="button" class="plus" data-toggle="${c}" aria-pressed="false" aria-label="${esc(OFFERS[c][0])} hinzufügen">+</button></div></div></article>`).join('');
     const groups={compact:['compact_hd','compact_dt'],club:['club','club_plus'],event:['event','event_plus']};
@@ -532,5 +530,6 @@
     if(pre&&OFFERS[pre]){cart.add(pre);const card=[...document.querySelectorAll('.setup')].find(c=>groups[c.dataset.group].includes(pre));if(card)card.querySelectorAll('.seg button').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.variant===pre);if(x.dataset.variant===pre)card.querySelector('[data-price]').innerHTML=`${OFFERS[pre][1]} € <small>/ Tag</small>`;});}
     go(1); render();
   </script>
+<script src="/assets/js/stats.js?v=1" defer></script>
 </body>
 </html>

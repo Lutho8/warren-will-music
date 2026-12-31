@@ -64,9 +64,7 @@
 
 
 
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/assets/fonts/fonts.css"/>
   <link rel="preload" as="image" href="assets/hero-poster.jpg"/>
 
 
@@ -491,7 +489,11 @@
       .reveal{opacity:1!important;transform:none!important}
       .btn-gold.pulse{animation:none}
     }
-  </style>
+      /* shorter page: compact packages, form first on phones, one-row socials */
+    .pkg p{font-size:16px;line-height:1.5;margin:8px 0 14px}
+    @media(max-width:900px){.book-split{display:flex;flex-direction:column}.book-split>#bookForm,.book-split>#bookOk{order:-1}}
+    @media(max-width:600px){.pkg{padding:20px!important}.pkg-grid{gap:10px}.soc-band{padding:32px 16px}.soc-band-row{flex-wrap:nowrap;gap:8px}.soc-band-row a{min-width:0;flex:1;min-height:56px;padding:12px 4px}.soc-band-row a span{display:none}.soc-band-row a svg{width:26px;height:26px}.played li{grid-template-columns:6.4em 1fr;gap:12px}.played b{font-size:22px}}
+</style>
 </head>
 <body>
 
@@ -525,7 +527,7 @@
     <h1>WARREN<br>WILL</h1>
     <p class="hero-line">Groovy, bass-driven sets for clubs, open-airs and private events.</p>
     <div class="hero-actions">
-      <a class="btn btn-gold" href="https://soundcloud.com/warrenwillmusic/bahnwaerter-thiel-unterschlupf" target="_blank" rel="noopener">▶ Play the new set</a>
+      <a class="btn btn-gold" data-play="Bahnwärter Thiel, debut set" href="https://soundcloud.com/warrenwillmusic/bahnwaerter-thiel-unterschlupf" target="_blank" rel="noopener">▶ Play the new set</a>
       <a class="btn btn-ghost" href="#booking">Book Warren</a>
     </div>
     <a class="hero-next" id="heroNext" href="#tour" hidden></a>
@@ -581,28 +583,7 @@
       <li><b>Hohenems, AT</b><span>CoolTourSzene</span></li>
     </ul>
   </div>
-  <div class="tour-book">
-    <p>Want Warren at your club, festival or event?</p>
-    <a href="mailto:booking@warrenwilliam.de?subject=Booking%20Inquiry%20—%20Warren%20Will" class="btn btn-gold">
-      <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
-      booking@warrenwilliam.de</a>
-  </div>
 </section>
-
-
-
-
-<!-- ═══════════════ SOCIAL BAND ═══════════════ -->
-<div class="soc-band" aria-label="Warren Will on social platforms">
-  <p class="soc-cap">Follow the sound</p>
-  <div class="soc-band-row">
-    <a href="https://soundcloud.com/warrenwillmusic" target="_blank" rel="noopener" aria-label="SoundCloud"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M1 20c0 .9.7 1.6 1.6 1.6.4 0 .8-.2 1.1-.4l.1-4.7c-.3-.3-.7-.4-1.1-.4C1.7 16 1 16.9 1 20zm4.2 2.4c.5.4 1 .6 1.7.6s1.2-.2 1.7-.6V14c-.5-.4-1-.6-1.7-.6s-1.2.2-1.7.6v8.4zm4.6.9c.5.3 1 .4 1.6.4s1.1-.1 1.6-.4V11.7c-.5-.3-1-.4-1.6-.4s-1.1.1-1.6.4v11.6zm4.5.4c.5.2 1 .3 1.5.3s1-.1 1.5-.3V9.2c-.5-.2-1-.3-1.5-.3s-1 .1-1.5.3v14.5zm4.4.1h.1c.5 0 1-.1 1.4-.3l.1-15c-.5-.2-1-.3-1.5-.3l-.1 15.6zm4.4-.5c.4.3.9.5 1.4.5 2.2 0 4-1.8 4-4s-1.8-4-4-4c-.3 0-.5 0-.8.1C23.6 12 21.5 10 19 10c-.4 0-.7 0-1 .1v13.3h.1z"/></svg><span>SoundCloud</span></a>
-    <a href="https://www.youtube.com/@warrenwillmusic" target="_blank" rel="noopener" aria-label="YouTube"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><span>YouTube</span></a>
-    <a href="https://www.tiktok.com/@warrenwillmusic" target="_blank" rel="noopener" aria-label="TikTok"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.67a8.27 8.27 0 004.84 1.55V6.78a4.85 4.85 0 01-1.07-.09z"/></svg><span>TikTok</span></a>
-    <a href="https://www.instagram.com/warrenwillmusic/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c0 3.259 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg><span>Instagram</span></a>
-    <a href="https://wa.me/4915111625271?text=Hi%20Warren%2C%20I%27m%20contacting%20you%20via%20warrenwill.net." target="_blank" rel="noopener" aria-label="Message Warren Will on WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span>WhatsApp</span></a>
-  </div>
-</div>
 
 
 
@@ -615,12 +596,6 @@
   </div>
 
 
-  <div class="music-intro">
-    <div class="music-kicker">Selected listening<br>for clubs, festivals &amp; private events</div>
-    <p>From late-night club pressure to open-air house energy — preview the sound, the crowd and the full Warren Will experience.</p>
-  </div>
-
-
   <div class="sound-grid">
     <article class="sound-panel" aria-labelledby="soundcloud-h">
       <div class="sound-panel-head">
@@ -629,7 +604,7 @@
       </div>
 
 
-      <a class="sound-card sound-feature sound-new" href="https://soundcloud.com/warrenwillmusic/bahnwaerter-thiel-unterschlupf" target="_blank" rel="noopener" aria-label="Listen to the new Bahnwärter Thiel debut set on SoundCloud">
+      <a class="sound-card sound-feature sound-new" data-play="Bahnwärter Thiel, debut set" href="https://soundcloud.com/warrenwillmusic/bahnwaerter-thiel-unterschlupf" target="_blank" rel="noopener" aria-label="Listen to the new Bahnwärter Thiel debut set on SoundCloud">
         <span class="sound-art"><img src="assets/photos/bahnwaerter-thiel.jpg" width="1000" height="1333" alt="Warren Will at the decks in pink light at Bahnwärter Thiel, Munich"></span>
         <span class="sound-shade" aria-hidden="true"></span>
         <span class="sound-copy">
@@ -642,15 +617,15 @@
 
 
       <div class="sound-mini-grid">
-        <a class="sound-card sound-mini" href="https://soundcloud.com/warrenwillmusic/she-wants-to-move-warren-will-vip" target="_blank" rel="noopener" aria-label="Listen to She Wants To Move Warren Will VIP on SoundCloud">
+        <a class="sound-card sound-mini" data-play="She Wants To Move (VIP)" href="https://soundcloud.com/warrenwillmusic/she-wants-to-move-warren-will-vip" target="_blank" rel="noopener" aria-label="Listen to She Wants To Move Warren Will VIP on SoundCloud">
           <span class="sound-mini-art"><img src="assets/sound-vip.jpg" width="1280" height="720" loading="lazy" alt="Warren Will performing behind the decks"></span>
           <span class="sound-mini-copy"><span class="sound-badge">Free download · VIP edit</span><span class="sound-title">She Wants To Move</span></span>
         </a>
-        <a class="sound-card sound-mini" href="https://soundcloud.com/warrenwillmusic/signature-sound-mix" target="_blank" rel="noopener" aria-label="Listen to Signature Sound Mix on SoundCloud">
+        <a class="sound-card sound-mini" data-play="Signature Sound Mix" href="https://soundcloud.com/warrenwillmusic/signature-sound-mix" target="_blank" rel="noopener" aria-label="Listen to Signature Sound Mix on SoundCloud">
           <span class="sound-mini-art"><img src="assets/youtube-tour.jpg" width="1280" height="720" loading="lazy" alt="Warren Will mixing live in a packed club"></span>
           <span class="sound-mini-copy"><span class="sound-badge">Tech House · Future House</span><span class="sound-title">Signature Sound Mix</span></span>
         </a>
-        <a class="sound-card sound-mini" href="https://soundcloud.com/warrenwillmusic/afro-house-graf-rumford" target="_blank" rel="noopener" aria-label="Listen to Afro House Graf Rumford on SoundCloud">
+        <a class="sound-card sound-mini" data-play="Graf Rumford Live" href="https://soundcloud.com/warrenwillmusic/afro-house-graf-rumford" target="_blank" rel="noopener" aria-label="Listen to Afro House Graf Rumford on SoundCloud">
           <span class="sound-mini-art"><img src="assets/sound-afro.jpg" width="1280" height="720" loading="lazy" alt="Open-air dancefloor during a Warren Will set"></span>
           <span class="sound-mini-copy"><span class="sound-badge">Live in Munich · Afro House</span><span class="sound-title">Graf Rumford Live</span></span>
         </a>
@@ -760,44 +735,25 @@
     <p class="booking-intro">From intimate club rooms to festival stages and large-scale events — sets built around the crowd, the room and the moment.</p>
     <div class="pkg-grid">
       <div class="pkg">
-        <span class="p-tag">CLUB SET</span>
         <h3>CLUB NIGHT</h3>
-        <p class="p-subtitle">HOUSE · TECH HOUSE · INDIE DANCE</p>
-        <ul>
-          <li>High-energy, adaptable sets built around the room</li>
-          <li>Experience across clubs &amp; nightlife events in Germany and beyond</li>
-          <li>Promotion across Warren Will’s social channels</li>
-        </ul>
-        <a href="#bookForm" class="pkg-cta" data-type="Club night">INQUIRE FOR CLUB BOOKINGS →</a>
+        <p>High-energy sets built around the room.</p>
+        <a href="#bookForm" class="pkg-cta" data-type="Club night">Ask for a club date →</a>
       </div>
       <div class="pkg">
-        <span class="p-tag">FESTIVAL / OPEN AIR</span>
         <h3>FESTIVAL</h3>
-        <p class="p-subtitle">CLUB ENERGY. BIGGER DANCEFLOORS.</p>
-        <ul>
-          <li>Festival-ready sets tailored to lineup, stage &amp; set time</li>
-          <li>Experience across open airs, large-scale events &amp; international bookings</li>
-          <li>Available throughout Germany, DACH &amp; selected international markets</li>
-        </ul>
-        <a href="#bookForm" class="pkg-cta" data-type="Festival / Open Air">INQUIRE FOR FESTIVAL BOOKINGS →</a>
+        <p>Open-airs and large stages, tailored to lineup and set time.</p>
+        <a href="#bookForm" class="pkg-cta" data-type="Festival / Open Air">Ask for a festival date →</a>
       </div>
       <div class="pkg">
-        <span class="p-tag">PRIVATE &amp; CORPORATE</span>
         <h3>PRIVATE EVENT</h3>
-        <p class="p-subtitle">TAILORED TO THE EVENT</p>
-        <ul>
-          <li>Curated music from arrival through peak dancefloor</li>
-          <li>Music consultation &amp; tailored direction before the event</li>
-          <li>Professional, flexible setup for premium private &amp; corporate events</li>
-        </ul>
-        <a href="#bookForm" class="pkg-cta" data-type="Private / Wedding">INQUIRE FOR PRIVATE EVENTS →</a>
+        <p>Music from arrival to peak dancefloor, planned with you beforehand.</p>
+        <a href="#bookForm" class="pkg-cta" data-type="Private / Wedding">Ask for a private event →</a>
       </div>
     </div>
 
 
     <div class="book-split">
       <div class="book-pitch">
-        <h3>BOOK<br>WARREN<br><em>WILL</em></h3>
         <p>One email. Date, city, venue type — you get a reply within 48 hours with availability, a tailored offer and the rider.</p>
         <p style="font-size:13px">Für Anfragen auf Deutsch — einfach schreiben.</p>
         <p class="deposit">50% deposit secures the date<br>erste Option holds a date for 7 days</p>
@@ -907,6 +863,18 @@
 
 
 
+<!-- ═══════════════ SOCIAL BAND ═══════════════ -->
+<div class="soc-band" aria-label="Warren Will on social platforms">
+  <p class="soc-cap">Follow the sound</p>
+  <div class="soc-band-row">
+    <a href="https://soundcloud.com/warrenwillmusic" target="_blank" rel="noopener" aria-label="SoundCloud"><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M1 20c0 .9.7 1.6 1.6 1.6.4 0 .8-.2 1.1-.4l.1-4.7c-.3-.3-.7-.4-1.1-.4C1.7 16 1 16.9 1 20zm4.2 2.4c.5.4 1 .6 1.7.6s1.2-.2 1.7-.6V14c-.5-.4-1-.6-1.7-.6s-1.2.2-1.7.6v8.4zm4.6.9c.5.3 1 .4 1.6.4s1.1-.1 1.6-.4V11.7c-.5-.3-1-.4-1.6-.4s-1.1.1-1.6.4v11.6zm4.5.4c.5.2 1 .3 1.5.3s1-.1 1.5-.3V9.2c-.5-.2-1-.3-1.5-.3s-1 .1-1.5.3v14.5zm4.4.1h.1c.5 0 1-.1 1.4-.3l.1-15c-.5-.2-1-.3-1.5-.3l-.1 15.6zm4.4-.5c.4.3.9.5 1.4.5 2.2 0 4-1.8 4-4s-1.8-4-4-4c-.3 0-.5 0-.8.1C23.6 12 21.5 10 19 10c-.4 0-.7 0-1 .1v13.3h.1z"/></svg><span>SoundCloud</span></a>
+    <a href="https://www.youtube.com/@warrenwillmusic" target="_blank" rel="noopener" aria-label="YouTube"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><span>YouTube</span></a>
+    <a href="https://www.tiktok.com/@warrenwillmusic" target="_blank" rel="noopener" aria-label="TikTok"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.67a8.27 8.27 0 004.84 1.55V6.78a4.85 4.85 0 01-1.07-.09z"/></svg><span>TikTok</span></a>
+    <a href="https://www.instagram.com/warrenwillmusic/" target="_blank" rel="noopener" aria-label="Instagram"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c0 3.259 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg><span>Instagram</span></a>
+    <a href="https://wa.me/4915111625271?text=Hi%20Warren%2C%20I%27m%20contacting%20you%20via%20warrenwill.net." target="_blank" rel="noopener" aria-label="Message Warren Will on WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span>WhatsApp</span></a>
+  </div>
+</div>
+
 </main>
 
 
@@ -924,7 +892,7 @@
     <a href="#contact">Contact</a>
     <a href="https://www.warrenwill.net/epk.html">Press Kit</a>
     <a href="impressum.html">Impressum</a>
-    <a href="datenschutz.html">Datenschutz</a>
+    <a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#cookies">Cookies</a>
   </nav>
 </footer>
 
@@ -945,8 +913,8 @@
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="/assets/js/gsap.min.js"></script>
+<script src="/assets/js/ScrollTrigger.min.js"></script>
 <script>
 /* ── HERO VIDEO: quality + fallbacks ─────────────────────── */
 (function(){
@@ -1092,6 +1060,7 @@ document.getElementById('bookForm').addEventListener('submit', async (e) => {
     form.style.display = 'none';
     const success = document.getElementById('bookOk');
     success.style.display = 'block'; success.focus();
+    try{ wwStat('inquiry_sent'); }catch(_){}
   }catch(_){
     document.getElementById('bookFeedbackText').textContent = 'We could not confirm your inquiry. Your details are still here. Try again, or use the email link below and press Send in your email app.';
     feedback.hidden = false;
@@ -1117,6 +1086,7 @@ document.getElementById('nlForm').addEventListener('submit', async (e) => {
     const r = await fetch(NL_URL, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ action:'subscribe', name, email: mail, website: document.getElementById('nlWebsite').value.trim() }), signal:AbortSignal.timeout(20000) });
     const result = await r.json();
     if(!r.ok || result.ok !== true) throw new Error('Sign-up could not be confirmed');
+    try{ wwStat('newsletter_signup'); }catch(_){}
     form.innerHTML = nlNote('Almost there. Open the email we just sent you and tap the confirm button. Nothing there? Check your spam folder.');
   }catch(_){
     const subject = encodeURIComponent('Inner Circle — signup');
@@ -1172,5 +1142,7 @@ if(typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined'
 </script>
 
 <script src="public-gigs.js?v=20261231"></script>
+<script src="/assets/js/stats.js?v=1" defer></script>
+<script src="/assets/js/player.js?v=1" defer></script>
 </body>
 </html>

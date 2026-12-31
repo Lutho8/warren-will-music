@@ -5,8 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MAIN = (ROOT / "dj-equipment-mieten-muenchen.html").read_text()
-STYLE = re.search(r"<style>.*?</style>", MAIN, re.S).group(0)
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>'
+STYLE = (ROOT / "scripts/rental-seo-pages.css.html").read_text()  # own stylesheet: the main rental page was redesigned
+FONTS = '<link rel="stylesheet" href="/assets/fonts/fonts.css"/>'
 BASE = "https://www.warrenwill.net/"
 MAINURL = "dj-equipment-mieten-muenchen.html"
 EXTRA = ".lp p.lead2{max-width:760px;color:var(--muted);line-height:1.75;font-size:17px;margin-top:18px}.lp ul.facts{list-style:none;margin-top:24px;display:grid;gap:10px}.lp ul.facts li{color:var(--muted);line-height:1.6}.lp ul.facts li:before{content:'— ';color:var(--gold)}.lp .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.others a{color:var(--gold);font-family:var(--mono);font-size:12px;letter-spacing:.08em;margin-right:18px;line-height:2.2}"
@@ -95,7 +95,8 @@ def page(d):
     <section><div class="wrap"><div class="head"><div><p class="mono">So läuft's</p><h2>IN DREI SCHRITTEN</h2></div></div><div class="steps"><article class="step"><span class="stage">01</span><h3>AUSWÄHLEN</h3><ol><li>Setup und Mietzeit wählen.</li><li>Live-Preis und Verfügbarkeit sofort sehen.</li></ol></article><article class="step"><span class="stage">02</span><h3>RESERVIEREN</h3><ol><li>Unverbindlich vormerken.</li><li>Angebot mit Kaution und Logistik innerhalb von 48 h.</li></ol></article><article class="step"><span class="stage">03</span><h3>ABHOLEN</h3><ol><li>Übergabe mit Protokoll in München.</li><li>Oder Lieferung und Aufbau nach Angebot.</li></ol></article></div></div></section>
     <section><div class="wrap"><p class="mono">Weitere Regionen &amp; Anlässe</p><p class="others">{others} <a href="{MAINURL}">DJ-Equipment mieten München</a></p></div></section>
   </main>
-  <footer><div class="wrap foot"><p>© 2026 WARREN WILL · Equipment Hire · München</p><nav aria-label="Footer"><a href="index.html">DJ &amp; Producer</a><a href="{MAINURL}">Equipment</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav></div></footer>
+  <footer><div class="wrap foot"><p>© 2026 WARREN WILL · Equipment Hire · München</p><nav aria-label="Footer"><a href="index.html">DJ &amp; Producer</a><a href="{MAINURL}">Equipment</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#cookies">Cookies</a></nav></div></footer>
+  <script src="/assets/js/stats.js?v=1" defer></script>
 </body>
 </html>
 '''
